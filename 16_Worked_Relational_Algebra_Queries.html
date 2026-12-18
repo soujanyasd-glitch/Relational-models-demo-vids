@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Demo 16 – Worked Relational Algebra Queries</title>
+<style>
+:root{--ink:#202334;--muted:#667085;--paper:#f5f6fa;--card:#fff;--line:#e3e6ee;--accent:#71334f;--accent2:#a34e70;--green:#18794e;--greenbg:#e9f7ef;--red:#a13d43;--redbg:#fff0f0;--blue:#315f9d;--bluebg:#edf4ff;--gold:#936319;--goldbg:#fff7e6;--shadow:0 10px 30px rgba(31,38,55,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.5}.wrap{max-width:1180px;margin:auto;padding:28px 22px 60px}.hero{background:linear-gradient(130deg,#49283b,#85435f);color:#fff;border-radius:22px;padding:30px 32px;box-shadow:var(--shadow);position:relative;overflow:hidden}.hero:after{content:"÷  ⋈  σ  π";position:absolute;right:22px;bottom:-14px;font-size:58px;font-weight:800;opacity:.12;letter-spacing:8px}.eyebrow{text-transform:uppercase;letter-spacing:.14em;font-size:11px;font-weight:800;opacity:.82}.hero h1{font-size:clamp(27px,4vw,42px);line-height:1.1;margin:9px 0 10px}.hero p{max-width:760px;margin:0;color:#f5eaf0}.pill{display:inline-flex;align-items:center;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:5px 10px;font-size:12px;margin-top:18px}.section{margin-top:26px}.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin-bottom:13px}.section h2{font-size:22px;margin:0}.sub{color:var(--muted);font-size:14px;margin:3px 0 0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px}.panel,.table-card,.query-card,.work-card{background:var(--card);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 12px rgba(31,38,55,.035)}.table-card{padding:14px;min-width:0}.table-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px}.table-title strong{font-size:14px;letter-spacing:.04em}.tag{font-size:10px;background:#f2e9ee;color:var(--accent);border-radius:999px;padding:3px 7px;font-weight:800}.table-scroll{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th{background:#f3f0f3;color:#4d3441;text-align:left;font-weight:800}td,th{padding:7px 8px;border-bottom:1px solid #edf0f4}tbody tr:last-child td{border-bottom:0}.key{color:var(--accent);font-weight:800}.callout{padding:15px 17px;border:1px solid #e8d8e0;background:#fbf5f8;border-radius:14px;color:#543849}.callout strong{color:#49283b}.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.flow-step{background:#fff;border:1px solid var(--line);border-radius:13px;padding:13px}.flow-step b{display:block;color:var(--accent);font-size:13px;margin-bottom:3px}.flow-step span{font-size:12px;color:var(--muted)}.query-layout{display:grid;grid-template-columns:310px minmax(0,1fr);gap:15px}.query-list{display:grid;gap:8px;align-content:start}.query-choice{width:100%;text-align:left;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;cursor:pointer;color:var(--ink);font:inherit}.query-choice:hover,.query-choice.active{border-color:var(--accent2);background:#fcf7fa}.query-choice.active{box-shadow:inset 3px 0 var(--accent)}.query-choice b{display:block;font-size:13px}.query-choice small{color:var(--muted);font-size:11px}.work-card{padding:19px;min-width:0}.work-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.work-top h3{margin:0;font-size:19px}.expression{margin:13px 0;padding:12px 14px;background:#292333;color:#fff;border-radius:11px;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:14px;overflow-x:auto}.hint{color:var(--muted);font-size:13px}.stage-box{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:13px;background:#fff}.stage-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}.stage-top b{font-size:14px}.step-count{font-size:11px;color:var(--muted);font-weight:700}.stage-description{font-size:13px;color:#50596b;margin:0 0 9px}.stage-table{max-width:100%;overflow-x:auto}.stage-table table{font-size:12px}.controls{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btn{border:0;border-radius:10px;padding:9px 13px;background:var(--accent);color:#fff;font-weight:750;font-size:12px;cursor:pointer}.btn:hover{filter:brightness(1.08)}.btn.secondary{background:#f1edf0;color:var(--accent);border:1px solid #e5d8df}.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn:disabled{opacity:.45;cursor:not-allowed}.result-banner{display:flex;align-items:center;gap:8px;background:var(--greenbg);color:#17643f;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:750;margin-top:12px}.puzzle-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.puzzle-area{border:1px solid var(--line);border-radius:13px;padding:14px;background:#fff}.puzzle-area h4{margin:0 0 5px;font-size:14px}.cards{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}.op-card{border:1px solid #d9dce5;background:#f8f9fc;color:#303648;border-radius:10px;padding:9px 10px;font-size:12px;font-weight:700;cursor:pointer}.op-card:disabled{opacity:.35;cursor:not-allowed}.sequence{display:grid;gap:7px;margin-top:10px;min-height:42px}.sequence-item{display:flex;justify-content:space-between;align-items:center;gap:8px;border:1px solid #e5d8df;background:#fcf7fa;border-radius:9px;padding:8px 10px;font-size:12px}.sequence-item button{border:0;background:transparent;color:var(--red);font-size:16px;cursor:pointer}.feedback{margin-top:11px;border-radius:10px;padding:10px 12px;font-size:13px;display:none}.feedback.good{display:block;background:var(--greenbg);color:#17643f}.feedback.bad{display:block;background:var(--redbg);color:#963a40}.muted-box{padding:12px;background:#f7f8fb;border:1px dashed #d9dce5;border-radius:10px;color:var(--muted);font-size:12px}.sql{background:#202a38;color:#edf3fb;border-radius:12px;padding:16px;overflow-x:auto;font:12px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace}.sql .kw{color:#a8d3ff}.sql .str{color:#f4c98a}.note{font-size:12px;color:var(--muted)}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mini{padding:14px;border:1px solid var(--line);border-radius:13px;background:#fff}.mini h3{font-size:15px;margin:0 0 8px}.mini p{font-size:13px;color:#596274;margin:0}.footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.sql-editor:focus,textarea#sqlEditor:focus,select#sqlQuerySelect:focus{outline:2px solid #b66c8b;outline-offset:2px}.sql-output-error{background:var(--redbg);color:var(--red);border:1px solid #f0caca;border-radius:10px;padding:12px;font:12px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre-wrap}.sql-output-success{background:var(--greenbg);color:#17643f;border-radius:10px;padding:10px 12px;font-size:12px}.sql-output-table{overflow-x:auto}.sql-output-table table{font-size:13px}.sql-help{font-size:12px;color:var(--muted);margin-top:8px}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.query-layout{grid-template-columns:1fr}.query-list{grid-template-columns:repeat(2,1fr)}.flow{grid-template-columns:repeat(2,1fr)}}@media(max-width:620px){.wrap{padding:16px 12px 40px}.hero{padding:24px 20px}.grid{grid-template-columns:1fr 1fr}.query-list{grid-template-columns:1fr}.puzzle-grid,.two-col{grid-template-columns:1fr}.flow{grid-template-columns:1fr 1fr}.work-card{padding:14px}.section-head{align-items:start;flex-direction:column}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div class="eyebrow">DBMS • Relational Algebra • Section 8.5</div>
+  <h1>Worked Relational Algebra Queries</h1>
+  <p>Translate a requirement into relational algebra, execute it in stages, inspect intermediate relations, and verify the final result.</p>
+  <span class="pill">Interactive Demonstration 16</span>
+</header>
+
+<section class="section">
+  <div class="section-head"><div><h2>1. Start with the database</h2><p class="sub">Four small relations are used throughout this demonstration.</p></div></div>
+  <div class="grid" id="baseTables"></div>
+</section>
+
+<section class="section">
+  <div class="callout"><strong>Query-solving sequence:</strong> Identify the relations → match the joining keys → filter the required rows → select the output attributes. For requirements involving <em>all</em>, consider division; for <em>none</em>, use set difference; for totals, use grouping and aggregation.</div>
+  <div class="flow" style="margin-top:13px">
+    <div class="flow-step"><b>1. Identify</b><span>Which table or tables contain the required information?</span></div>
+    <div class="flow-step"><b>2. Match keys</b><span>Which attributes connect the relations?</span></div>
+    <div class="flow-step"><b>3. Filter</b><span>Which rows satisfy the condition?</span></div>
+    <div class="flow-step"><b>4. Project</b><span>Which columns must appear in the answer?</span></div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>2. Explore the six worked queries</h2><p class="sub">Select a requirement. Move through the intermediate relations one step at a time.</p></div></div>
+  <div class="query-layout">
+    <div class="query-list" id="queryList"></div>
+    <div class="work-card">
+      <div class="work-top"><div><div class="eyebrow" style="color:var(--accent)">Selected query</div><h3 id="queryTitle"></h3></div><span class="tag" id="queryType"></span></div>
+      <p class="hint" id="queryQuestion"></p>
+      <div class="expression" id="queryExpression"></div>
+      <div class="stage-box">
+        <div class="stage-top"><b id="stageTitle">Step 1</b><span class="step-count" id="stepCount"></span></div>
+        <p class="stage-description" id="stageDescription"></p>
+        <div class="stage-table" id="stageTable"></div>
+        <div class="controls"><button class="btn" id="nextBtn">Reveal next step →</button><button class="btn secondary" id="prevBtn">← Previous</button><button class="btn ghost" id="allBtn">Show all steps</button></div>
+      </div>
+      <div class="result-banner" id="finalBanner" hidden>✓ Final result reached. Compare it with the required output.</div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>3. Query puzzle: arrange the operators</h2><p class="sub">Choose a requirement, then click the operator cards in the order you would execute them.</p></div></div>
+  <div class="work-card">
+    <div class="work-top"><div><h3>Build the execution sequence</h3><p class="hint">This is an operator-order exercise, not a typing test.</p></div><select id="puzzleSelect" aria-label="Choose puzzle" style="padding:9px 11px;border:1px solid var(--line);border-radius:9px;max-width:100%"></select></div>
+    <div class="puzzle-grid" style="margin-top:14px">
+      <div class="puzzle-area"><h4>Available operator cards</h4><p class="note">Click a card to add it to your sequence.</p><div class="cards" id="operatorCards"></div></div>
+      <div class="puzzle-area"><h4>Your execution order</h4><p class="note">Remove the last card or clear the sequence to try again.</p><div class="sequence" id="sequence"></div><div class="controls"><button class="btn" id="checkPuzzle">Check my order</button><button class="btn secondary" id="undoPuzzle">Undo last</button><button class="btn ghost" id="resetPuzzle">Reset</button><button class="btn ghost" id="showPuzzleSolution">Reveal solution</button></div><div class="feedback" id="puzzleFeedback"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="sqlLabSection">
+  <div class="section-head"><div><h2>4. SQL equivalents and interactive SQL lab</h2><p class="sub">Explore the SQL equivalent of every worked relational algebra query. Edit the statement, run it, and inspect the actual result.</p></div></div>
+  <div class="work-card">
+    <div class="work-top">
+      <div><div class="eyebrow" style="color:var(--accent)">SQL query explorer</div><h3>Choose a worked example</h3><p class="hint">The same STUDENT, COURSE, ENROLL and REQUIRED sample data are loaded into a small in-browser SQL database.</p></div>
+      <select id="sqlQuerySelect" aria-label="Choose SQL example" style="padding:10px 12px;border:1px solid var(--line);border-radius:9px;max-width:100%;min-width:min(100%,260px)"></select>
+    </div>
+    <div class="two-col" style="margin-top:14px">
+      <div class="mini"><h3>Relational Algebra expression</h3><div class="expression" id="sqlRaExpression" style="margin:0;white-space:normal"></div><p id="sqlRaExplanation" class="hint" style="margin:9px 0 0"></p></div>
+      <div class="mini"><h3>What this SQL demonstrates</h3><p id="sqlConcept" style="margin:0"></p><p class="note" style="margin-top:9px">Tip: compare the SQL clauses with the relational algebra operators.</p></div>
+    </div>
+    <div style="margin-top:15px">
+      <div class="stage-top"><b>Editable SQL statement</b><span class="tag">Try modifying it</span></div>
+      <textarea id="sqlEditor" spellcheck="false" aria-label="Editable SQL query" style="width:100%;min-height:205px;resize:vertical;border:1px solid #343d4b;border-radius:12px;background:#202a38;color:#edf3fb;padding:15px;font:13px/1.65 ui-monospace,SFMono-Regular,Consolas,monospace;tab-size:2"></textarea>
+      <div class="controls">
+        <button class="btn" id="runSqlBtn">▶ Run SQL</button>
+        <button class="btn secondary" id="restoreSqlBtn">Restore selected example</button>
+        <button class="btn ghost" id="resetSqlDbBtn">Reset sample database</button>
+      </div>
+      <div id="sqlEngineStatus" class="muted-box" role="status" style="margin-top:12px">Loading the in-browser SQL engine…</div>
+      <div class="stage-box" style="margin-top:13px">
+        <div class="stage-top"><b>Query output</b><span class="step-count" id="sqlRowCount">No query executed yet</span></div>
+        <div id="sqlOutput" class="stage-table"><div class="muted-box">Choose an example and select Run SQL to see its output.</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="callout" style="margin-top:13px"><strong>SQL and Relational Algebra:</strong> Classical relational algebra uses set semantics, so duplicate tuples are eliminated. SQL commonly uses bag (multiset) semantics; use <code>DISTINCT</code> when the result should behave like set projection. SQL also has NULL logic, which is not represented in classical relational algebra. The examples use SQL syntax supported by both SQLite and MariaDB.</div>
+  <p class="note" style="margin-top:9px">The SQL engine runs locally inside the browser using SQL.js. The sample database and queries are not sent to a server. An internet connection is needed to load the SQL.js library the first time this page opens.</p>
+</section>
+
+<section class="section">
+  <div class="section-head"><div><h2>5. Remember the operator choices</h2></div></div>
+  <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+    <div class="mini"><h3>“All” → Division (÷)</h3><p>Find entities related to every tuple in a required relation.</p></div>
+    <div class="mini"><h3>“None” → Difference (−)</h3><p>Find tuples present in one relation but absent from another.</p></div>
+    <div class="mini"><h3>“How many?” → Aggregation (ℱ)</h3><p>Group tuples and calculate COUNT, SUM, AVG, MIN or MAX.</p></div>
+  </div>
+</section>
+
+<footer class="footer"><span>DBMS • Relational Algebra • Worked Queries</span><span>Demonstration 16 • Student learning activity</span></footer>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<script>
+const DB={
+ STUDENT:{cols:['Sid','Name','Dept'],rows:[['1','Asha','D1'],['2','Ravi','D2'],['3','Meera','D1'],['4','Dev','D2']]},
+ COURSE:{cols:['Cid','Title'],rows:[['C1','DBMS'],['C2','OS']]},
+ ENROLL:{cols:['Sid','Cid'],rows:[['1','C1'],['1','C2'],['2','C1'],['3','C1'],['3','C2']]},
+ REQUIRED:{cols:['Cid'],rows:[['C1'],['C2']]}
+};
+function tableHTML(cols,rows){return `<table><thead><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${r.map(v=>`<td>${v}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" style="color:#8991a1">∅ Empty relation</td></tr>`}</tbody></table>`}
+function renderBase(){document.getElementById('baseTables').innerHTML=Object.entries(DB).map(([name,t])=>`<div class="table-card"><div class="table-title"><strong>${name}</strong><span class="tag">${t.rows.length} tuples</span></div><div class="table-scroll">${tableHTML(t.cols,t.rows)}</div></div>`).join('')}
+const Q=[
+{id:'d1',title:'Names of D1 students',type:'Selection + Projection',question:'Find the names of students whose department is D1.',expr:'πName(σDept=D1(STUDENT))',stages:[
+['Filter STUDENT by Dept = D1','Selection σ keeps only rows where Dept is D1.','STUDENT_D1',['Sid','Name','Dept'],[['1','Asha','D1'],['3','Meera','D1']]],
+['Project the Name attribute','Projection π keeps only the required output column.','RESULT',['Name'],[['Asha'],['Meera']]]],result:'Asha, Meera'},
+{id:'dbms',title:'Names enrolled in DBMS',type:'Selection + Join + Projection',question:'Find the names of students enrolled in the course titled DBMS.',expr:'πName(STUDENT ⋈ ENROLL ⋈ σTitle=DBMS(COURSE))',stages:[
+['Select the DBMS course','Filter COURSE using Title = DBMS. The matching course has Cid C1.','DBMS_COURSE',['Cid','Title'],[['C1','DBMS']]],
+['Join ENROLL with DBMS_COURSE','Match the common key Cid. Keep enrollments for course C1.','DBMS_ENROLL',['Sid','Cid','Title'],[['1','C1','DBMS'],['2','C1','DBMS'],['3','C1','DBMS']]],
+['Join with STUDENT','Match Sid to obtain each student name.','STUDENT_DBMS',['Sid','Name','Cid','Title'],[['1','Asha','C1','DBMS'],['2','Ravi','C1','DBMS'],['3','Meera','C1','DBMS']]],
+['Project Name','Keep only the Name attribute.','RESULT',['Name'],[['Asha'],['Ravi'],['Meera']]]],result:'Asha, Ravi, Meera'},
+{id:'none',title:'Students with no enrollment',type:'Set Difference + Join',question:'Find the names of students whose Sid does not appear in ENROLL.',expr:'πName(STUDENT ⋈ (πSid(STUDENT) − πSid(ENROLL)))',stages:[
+['Project Sid from STUDENT','List every student identifier.','T1',['Sid'],[['1'],['2'],['3'],['4']]],
+['Project Sid from ENROLL','List identifiers that occur in the enrollment relation.','T2',['Sid'],[['1'],['2'],['3']]],
+['Apply set difference: T1 − T2','Remove enrolled student IDs from all student IDs.','T3',['Sid'],[['4']]],
+['Join T3 with STUDENT','Use Sid to retrieve the student row for the remaining identifier.','T4',['Sid','Name','Dept'],[['4','Dev','D2']]],
+['Project Name','Return only the student name.','RESULT',['Name'],[['Dev']]]],result:'Dev'},
+{id:'both',title:'Students enrolled in both C1 and C2',type:'Intersection',question:'Find the student identifiers that occur in the C1 enrollment set AND the C2 enrollment set.',expr:'πSid(σCid=C1(ENROLL)) ∩ πSid(σCid=C2(ENROLL))',stages:[
+['Select C1 enrollments and project Sid','Find students registered for C1.','T1',['Sid'],[['1'],['2'],['3']]],
+['Select C2 enrollments and project Sid','Find students registered for C2.','T2',['Sid'],[['1'],['3']]],
+['Apply intersection: T1 ∩ T2','Keep only identifiers appearing in both sets.','RESULT',['Sid'],[['1'],['3']]]],result:'Sid 1, Sid 3'},
+{id:'all',title:'Students enrolled in every required course',type:'Division',question:'Find students who are enrolled in ALL courses listed in REQUIRED (C1 and C2).',expr:'ENROLL ÷ REQUIRED',stages:[
+['Read the dividend: ENROLL','Each row pairs a student Sid with a course Cid. A candidate student must match every required Cid.','ENROLL',['Sid','Cid'],DB.ENROLL.rows],
+['Read the divisor: REQUIRED','The required course set is {C1, C2}. Each candidate must have both values.','REQUIRED',['Cid'],DB.REQUIRED.rows],
+['Check each Sid against ALL required Cids','Sid 1 has C1 and C2; Sid 2 has only C1; Sid 3 has C1 and C2.','CHECK',['Sid','Courses found','Qualifies?'],[['1','C1, C2','Yes'],['2','C1','No'],['3','C1, C2','Yes']]],
+['Return qualifying Sid values','Division returns the attribute Sid from the dividend relation.','RESULT',['Sid'],[['1'],['3']]]],result:'Sid 1, Sid 3'},
+{id:'count',title:'Number of courses per enrolled student',type:'Grouping + Aggregation',question:'Group ENROLL by Sid and count how many Cid values each student has.',expr:'Sid ℱ COUNT(Cid)(ENROLL)   [γSid; COUNT(Cid)→CourseCount(ENROLL)]',stages:[
+['Group rows by Sid','Place all enrollment rows belonging to the same student into one group.','GROUPS',['Sid','Cid values'],[['1','C1, C2'],['2','C1'],['3','C1, C2']]],
+['Count Cid in each group','Apply COUNT(Cid) separately to each student group.','RESULT',['Sid','CourseCount'],[['1','2'],['2','1'],['3','2']]]],result:'(1,2), (2,1), (3,2)'}
+];
+let selected=0,stage=0;
+function renderQueries(){const list=document.getElementById('queryList');list.innerHTML=Q.map((q,i)=>`<button class="query-choice ${i===selected?'active':''}" data-i="${i}"><b>${i+1}. ${q.title}</b><small>${q.type}</small></button>`).join('');list.querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{selected=Number(b.dataset.i);stage=0;renderQueries();renderStage()}));}
+function renderStage(){const q=Q[selected],s=q.stages[stage];document.getElementById('queryTitle').textContent=q.title;document.getElementById('queryType').textContent=q.type;document.getElementById('queryQuestion').textContent=q.question;document.getElementById('queryExpression').textContent=q.expr;document.getElementById('stageTitle').textContent=`${stage+1}. ${s[0]}`;document.getElementById('stepCount').textContent=`STEP ${stage+1} OF ${q.stages.length}`;document.getElementById('stageDescription').textContent=s[1];document.getElementById('stageTable').innerHTML=`<div class="table-title"><strong>${s[2]}</strong><span class="tag">${s[3].length} attributes</span></div>${tableHTML(s[3],s[4])}`;document.getElementById('prevBtn').disabled=stage===0;document.getElementById('nextBtn').disabled=stage===q.stages.length-1;document.getElementById('nextBtn').textContent=stage===q.stages.length-1?'Final step reached':'Reveal next step →';document.getElementById('finalBanner').hidden=stage!==q.stages.length-1;}
+document.getElementById('nextBtn').addEventListener('click',()=>{if(stage<Q[selected].stages.length-1){stage++;renderStage()}});document.getElementById('prevBtn').addEventListener('click',()=>{if(stage>0){stage--;renderStage()}});document.getElementById('allBtn').addEventListener('click',()=>{stage=Q[selected].stages.length-1;renderStage()});
+
+const PUZZLES={
+d1:{cards:[['filter','σ Dept=D1 on STUDENT'],['project','π Name']],answer:['filter','project'],explain:'First select the D1 rows, then project the Name column.'},
+dbms:{cards:[['filter','σ Title=DBMS on COURSE'],['join1','Join COURSE result with ENROLL on Cid'],['join2','Join with STUDENT on Sid'],['project','π Name']],answer:['filter','join1','join2','project'],explain:'Filter the course, join by Cid, join by Sid, and project Name.'},
+none:{cards:[['p1','π Sid from STUDENT'],['p2','π Sid from ENROLL'],['diff','Difference: T1 − T2'],['join','Join remaining Sid with STUDENT'],['project','π Name']],answer:['p1','p2','diff','join','project'],explain:'Build both Sid sets, subtract enrolled IDs, join the remaining ID to STUDENT, and project Name.'},
+both:{cards:[['s1','σ Cid=C1 on ENROLL'],['p1','π Sid from C1 rows'],['s2','σ Cid=C2 on ENROLL'],['p2','π Sid from C2 rows'],['inter','Intersection']],answer:['s1','p1','s2','p2','inter'],explain:'Create the two Sid sets separately, then intersect them.'},
+all:{cards:[['div','Division: ENROLL ÷ REQUIRED']],answer:['div'],explain:'Division returns the student IDs associated with every required course.'},
+count:{cards:[['group','Group ENROLL by Sid'],['count','Count Cid in each group']],answer:['group','count'],explain:'Group by Sid first, then count Cid values within each group.'}
+};
+let puzzleId='none',sequence=[];
+function renderPuzzle(){const p=PUZZLES[puzzleId];document.getElementById('operatorCards').innerHTML=p.cards.map(([id,label])=>`<button class="op-card" data-id="${id}" ${sequence.includes(id)?'disabled':''}>＋ ${label}</button>`).join('');document.querySelectorAll('.op-card').forEach(b=>b.addEventListener('click',()=>{if(!sequence.includes(b.dataset.id)){sequence.push(b.dataset.id);renderPuzzle()}}));document.getElementById('sequence').innerHTML=sequence.length?sequence.map((id,i)=>{const c=p.cards.find(x=>x[0]===id);return `<div class="sequence-item"><span><b>${i+1}.</b> ${c[1]}</span><button aria-label="Remove ${c[1]}" data-remove="${id}">×</button></div>`}).join(''):'<div class="muted-box">Your sequence will appear here. Start by selecting an operator card.</div>';document.querySelectorAll('[data-remove]').forEach(b=>b.addEventListener('click',()=>{sequence=sequence.filter(x=>x!==b.dataset.remove);feedback('');renderPuzzle()}));}
+function feedback(type,msg){const el=document.getElementById('puzzleFeedback');el.className='feedback'+(type?' '+type:'');el.textContent=msg;}
+const puzzleSelect=document.getElementById('puzzleSelect');puzzleSelect.innerHTML=Q.map(q=>`<option value="${q.id}">${q.title}</option>`).join('');puzzleSelect.value=puzzleId;puzzleSelect.addEventListener('change',()=>{puzzleId=puzzleSelect.value;sequence=[];feedback('');renderPuzzle()});
+document.getElementById('checkPuzzle').addEventListener('click',()=>{const a=PUZZLES[puzzleId].answer;const good=sequence.length===a.length&&sequence.every((v,i)=>v===a[i]);feedback(good?'good':'bad',good?'Correct! '+PUZZLES[puzzleId].explain:'Not quite. Check which relation must be filtered or prepared first, and which operation combines the intermediate results. You can adjust your order and try again.')});
+document.getElementById('undoPuzzle').addEventListener('click',()=>{sequence.pop();feedback('');renderPuzzle()});document.getElementById('resetPuzzle').addEventListener('click',()=>{sequence=[];feedback('');renderPuzzle()});document.getElementById('showPuzzleSolution').addEventListener('click',()=>{sequence=[...PUZZLES[puzzleId].answer];feedback('good','Solution revealed. '+PUZZLES[puzzleId].explain);renderPuzzle()});
+renderBase();renderQueries();renderStage();renderPuzzle();
+
+// SQL examples correspond to all six relational algebra worked examples above.
+const SQL_EXAMPLES={
+ d1:{title:'Names of D1 students',ra:'πName(σDept=D1(STUDENT))',explain:'Selection keeps only students in department D1. Projection returns their names.',concept:'WHERE filters rows. SELECT chooses the output column. DISTINCT removes duplicate names, matching relational-algebra set projection.',sql:`SELECT DISTINCT Name
+FROM STUDENT
+WHERE Dept = 'D1'
+ORDER BY Name;`},
+ dbms:{title:'Names enrolled in DBMS',ra:'πName(STUDENT ⋈ ENROLL ⋈ σTitle=DBMS(COURSE))',explain:'Filter COURSE to DBMS, join it to ENROLL using Cid, join to STUDENT using Sid, and return student names.',concept:'JOIN combines related rows through matching keys. WHERE filters the course title. DISTINCT avoids duplicate student names.',sql:`SELECT DISTINCT s.Name
+FROM STUDENT AS s
+JOIN ENROLL AS e ON e.Sid = s.Sid
+JOIN COURSE AS c ON c.Cid = e.Cid
+WHERE c.Title = 'DBMS'
+ORDER BY s.Name;`},
+ none:{title:'Students with no enrollment',ra:'πName(STUDENT ⋈ (πSid(STUDENT) − πSid(ENROLL)))',explain:'Find student identifiers that occur in STUDENT but not in ENROLL, then retrieve the corresponding names.',concept:'NOT EXISTS is an SQL way to test that no matching enrollment row exists. It expresses the “none / not enrolled” requirement.',sql:`SELECT s.Name
+FROM STUDENT AS s
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM ENROLL AS e
+    WHERE e.Sid = s.Sid
+)
+ORDER BY s.Sid;`},
+ both:{title:'Students enrolled in both C1 and C2',ra:'πSid(σCid=C1(ENROLL)) ∩ πSid(σCid=C2(ENROLL))',explain:'Find the student identifiers in the C1 set and also in the C2 set. Only identifiers present in both sets remain.',concept:'The self-join matches a student’s C1 row with the same student’s C2 row. Both conditions must be true.',sql:`SELECT DISTINCT e1.Sid
+FROM ENROLL AS e1
+JOIN ENROLL AS e2 ON e1.Sid = e2.Sid
+WHERE e1.Cid = 'C1'
+  AND e2.Cid = 'C2'
+ORDER BY e1.Sid;`},
+ all:{title:'Students enrolled in every required course',ra:'ENROLL ÷ REQUIRED',explain:'Division returns student identifiers associated with every Cid in REQUIRED.',concept:'Double NOT EXISTS means: there must not be a required course for which this student has no matching enrollment. In other words, no required course is missing.',sql:`SELECT DISTINCT e.Sid
+FROM ENROLL AS e
+WHERE NOT EXISTS (
+    SELECT 1
+    FROM REQUIRED AS r
+    WHERE NOT EXISTS (
+        SELECT 1
+        FROM ENROLL AS e2
+        WHERE e2.Sid = e.Sid
+          AND e2.Cid = r.Cid
+    )
+)
+ORDER BY e.Sid;`},
+ count:{title:'Number of courses per enrolled student',ra:'Sid ℱ COUNT(Cid)(ENROLL)  [γSid; COUNT(Cid)→CourseCount(ENROLL)]',explain:'Group enrollment rows by Sid and count the course identifiers in each group.',concept:'GROUP BY creates one group per student. COUNT calculates how many enrollment rows belong to each group. The alias names the calculated column.',sql:`SELECT Sid, COUNT(Cid) AS CourseCount
+FROM ENROLL
+GROUP BY Sid
+ORDER BY Sid;`}
+};
+let sqlDb=null;
+function sqlEscape(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function createSqlDatabase(SQL){
+ if(sqlDb){try{sqlDb.close()}catch(e){}}
+ sqlDb=new SQL.Database();
+ sqlDb.run(`
+  CREATE TABLE STUDENT (Sid INTEGER PRIMARY KEY, Name TEXT NOT NULL, Dept TEXT NOT NULL);
+  CREATE TABLE COURSE (Cid TEXT PRIMARY KEY, Title TEXT NOT NULL);
+  CREATE TABLE ENROLL (Sid INTEGER NOT NULL, Cid TEXT NOT NULL, PRIMARY KEY (Sid, Cid));
+  CREATE TABLE REQUIRED (Cid TEXT PRIMARY KEY);
+  INSERT INTO STUDENT (Sid, Name, Dept) VALUES
+   (1,'Asha','D1'),(2,'Ravi','D2'),(3,'Meera','D1'),(4,'Dev','D2');
+  INSERT INTO COURSE (Cid, Title) VALUES ('C1','DBMS'),('C2','OS');
+  INSERT INTO ENROLL (Sid, Cid) VALUES
+   (1,'C1'),(1,'C2'),(2,'C1'),(3,'C1'),(3,'C2');
+  INSERT INTO REQUIRED (Cid) VALUES ('C1'),('C2');
+ `);
+}
+function populateSqlSelect(){
+ const sel=document.getElementById('sqlQuerySelect');
+ sel.innerHTML=Q.map(q=>`<option value="${q.id}">${sqlEscape(SQL_EXAMPLES[q.id].title)}</option>`).join('');
+ sel.value='d1';
+ sel.addEventListener('change',loadSqlExample);
+}
+function loadSqlExample(){
+ const id=document.getElementById('sqlQuerySelect').value;
+ const item=SQL_EXAMPLES[id];
+ document.getElementById('sqlRaExpression').textContent=item.ra;
+ document.getElementById('sqlRaExplanation').textContent=item.explain;
+ document.getElementById('sqlConcept').textContent=item.concept;
+ document.getElementById('sqlEditor').value=item.sql;
+ document.getElementById('sqlOutput').innerHTML='<div class="muted-box">Example loaded. Select <b>Run SQL</b> to execute it and inspect the output.</div>';
+ document.getElementById('sqlRowCount').textContent='Ready to run';
+}
+function renderSqlResults(results){
+ const out=document.getElementById('sqlOutput');
+ if(!results || !results.length){out.innerHTML='<div class="sql-output-success">Statement executed successfully. This command did not return a result table. If you changed the sample data, use Reset sample database to restore it.</div>';document.getElementById('sqlRowCount').textContent='Statement completed';return;}
+ let total=0;
+ out.innerHTML=results.map((r,index)=>{
+  total+=r.values.length;
+  const head=r.columns.map(c=>`<th>${sqlEscape(c)}</th>`).join('');
+  const body=r.values.length?r.values.map(row=>`<tr>${row.map(v=>`<td>${sqlEscape(v===null?'NULL':v)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${Math.max(1,r.columns.length)}" style="color:#8991a1">No rows returned</td></tr>`;
+  return `<div class="sql-output-table" style="margin-bottom:10px"><div class="table-title"><strong>Result ${index+1}</strong><span class="tag">${r.values.length} row(s)</span></div><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+ }).join('');
+ document.getElementById('sqlRowCount').textContent=`${total} row(s) returned`;
+}
+function runSql(){
+ const status=document.getElementById('sqlEngineStatus');
+ if(!sqlDb){status.className='muted-box';status.textContent='The SQL engine is not ready. Check your internet connection and reload the page.';return;}
+ const query=document.getElementById('sqlEditor').value.trim();
+ if(!query){document.getElementById('sqlOutput').innerHTML='<div class="sql-output-error">Enter a SQL statement first.</div>';return;}
+ try{
+  const results=sqlDb.exec(query);
+  renderSqlResults(results);
+  status.className='sql-output-success';
+  status.textContent='✓ SQL executed in the browser. You can edit the query and run it again.';
+ }catch(err){
+  document.getElementById('sqlOutput').innerHTML=`<div class="sql-output-error">SQL error: ${sqlEscape(err.message)}</div>`;
+  document.getElementById('sqlRowCount').textContent='Execution error';
+  status.className='sql-output-error';status.textContent='Check the SQL syntax, table names, and column names, then try again.';
+ }
+}
+async function initSqlLab(){
+ const status=document.getElementById('sqlEngineStatus');
+ populateSqlSelect();loadSqlExample();
+ document.getElementById('runSqlBtn').addEventListener('click',runSql);
+ document.getElementById('restoreSqlBtn').addEventListener('click',()=>{loadSqlExample();});
+ document.getElementById('resetSqlDbBtn').addEventListener('click',()=>{
+  if(!window.SQL){status.className='muted-box';status.textContent='SQL engine is not available yet. Reload the page when you have an internet connection.';return;}
+  createSqlDatabase(window.SQL);status.className='sql-output-success';status.textContent='Sample database restored: STUDENT, COURSE, ENROLL and REQUIRED are back to their original rows.';runSql();
+ });
+ try{
+  if(typeof initSqlJs!=='function')throw new Error('SQL.js could not be loaded. An internet connection is required to load the SQL engine.');
+  const SQL=await initSqlJs({locateFile:file=>`https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`});
+  window.SQL=SQL;createSqlDatabase(SQL);
+  status.className='sql-output-success';status.textContent='✓ SQL engine ready. The four sample tables are loaded locally in this browser.';
+  runSql();
+ }catch(err){
+  status.className='sql-output-error';status.textContent=err.message+' The relational-algebra examples above remain available; reconnect and reload to use the SQL runner.';
+ }
+}
+initSqlLab();
+</script>
+</body>
+</html>
