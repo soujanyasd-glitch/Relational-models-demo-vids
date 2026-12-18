@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ER & EER Mapping | Interactive DBMS Demo</title>
+<style>
+:root{--ink:#203149;--muted:#64748a;--navy:#17283e;--green:#167a55;--greenbg:#eaf6ef;--blue:#2d6297;--bluebg:#edf4fc;--amber:#996316;--amberbg:#fff5e6;--red:#a63e48;--redbg:#fff0f1;--line:#dce4ed;--bg:#f3f6fa;--white:#fff;--shadow:0 8px 24px rgba(24,43,66,.07)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font:14px/1.55 Inter,Segoe UI,Arial,sans-serif;color:var(--ink)}
+header{background:linear-gradient(120deg,#17283e,#24546b);color:white;padding:26px 20px}
+.head,main{max-width:1250px;margin:auto}.eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;color:#b9d9ce;font-weight:900}
+h1{font-size:clamp(25px,4vw,39px);line-height:1.12;margin:7px 0}.sub{color:#dce8f0;margin:0;max-width:900px}
+.meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}.meta span{font-size:11px;border:1px solid #ffffff40;background:#ffffff12;padding:5px 9px;border-radius:20px}
+main{padding:18px 15px 48px}.intro{display:grid;grid-template-columns:1.25fr 1fr;gap:12px;margin-bottom:14px}
+.card{background:white;border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:var(--shadow);min-width:0}
+h2{font-size:21px;margin:0 0 6px}h3{font-size:16px;margin:0 0 8px}h4{font-size:14px;margin:0 0 6px}p{margin:7px 0;color:#3d4e64}
+.small{font-size:12px;color:var(--muted)}.lead{font-size:15px}
+.keyrow{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}.keyrow span{font-size:11px;background:#edf2f7;color:#42556c;padding:5px 8px;border-radius:7px;font-weight:800}
+.callout{border-left:4px solid var(--green);background:var(--greenbg);color:#24533f;padding:10px 12px;border-radius:8px;margin-top:9px;font-size:13px}
+.callout.warn{border-color:#d39732;background:var(--amberbg);color:#765116}.callout.red{border-color:var(--red);background:var(--redbg);color:#7a3a41}
+.topnav{display:flex;gap:7px;flex-wrap:wrap;margin:14px 0}
+.topnav button,.subnav button,.btn{border:0;border-radius:9px;padding:9px 12px;font-weight:800;font-size:12px;cursor:pointer}
+.topnav button{background:#e4ebf2;color:#40536b}.topnav button.active{background:var(--green);color:white}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 13px}.subnav button{background:#f0f4f8;color:#52647a;padding:7px 10px}.subnav button.active{background:#dff1e7;color:#155e41}
+.page{display:none}.page.active{display:block;animation:fade .18s ease}@keyframes fade{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:none}}
+.step{display:none}.step.active{display:block}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.wide{grid-column:1/-1}
+.diagram{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:wrap;padding:15px;background:#f7f9fc;border:1px dashed #cad6e4;border-radius:11px;min-height:92px;margin:10px 0}
+.entity{border:2px solid #4b78a4;background:#eaf2fb;color:#254d75;border-radius:9px;padding:9px 13px;min-width:105px;text-align:center;font-weight:900}
+.entity small{display:block;font-size:10px;font-weight:500;color:#58728c}.diamond{width:82px;height:62px;clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);background:#e5f3eb;color:#176143;display:grid;place-items:center;font-size:11px;font-weight:900;text-align:center;padding:7px}
+.arrow{font-size:12px;color:#617188;font-weight:900}.schema{background:#142338;color:#e8f1fa;border-radius:10px;padding:12px;white-space:pre-wrap;overflow:auto;font:12px/1.65 ui-monospace,Consolas,monospace;margin:9px 0}
+.pk{color:#91e2ba;font-weight:900}.fk{color:#92c9ff;font-weight:900}.null{color:#ffd17e;font-weight:900}
+.rule{padding:10px 12px;background:#f2f6fa;border-radius:9px;margin:8px 0;color:#43556c;font-size:13px}
+.controlrow{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.control{background:#f6f8fb;border:1px solid var(--line);border-radius:9px;padding:8px 10px}.control label{font-size:12px;font-weight:800;color:#41536a}.control select,.control input{margin-left:5px;border:1px solid #cbd6e2;background:white;padding:6px 8px;border-radius:7px;color:#263950}
+.btn{background:var(--green);color:#fff}.btn.secondary{background:#e7edf4;color:#3c5068}.btn.dark{background:#243b57}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.result{border:1px solid #cfe4d8;background:#f4fbf7;border-radius:10px;padding:12px;margin-top:10px}
+.result h4{color:#176345}
+table{border-collapse:collapse;width:100%;font-size:12px;margin:9px 0}th,td{border:1px solid var(--line);padding:7px 8px;text-align:left}th{background:#edf2f7;color:#3c5068}td{background:white}
+.code{position:relative}.code button{position:absolute;right:7px;top:7px;background:#ffffff20;color:white;border:1px solid #ffffff45;border-radius:6px;padding:5px 7px;font-size:10px;cursor:pointer}
+.quiz{border:1px solid var(--line);border-radius:10px;padding:12px;background:#fbfcfe;margin-top:12px}.quiz strong{display:block;margin-bottom:8px}
+.choices{display:flex;gap:7px;flex-wrap:wrap}.choices button{border:1px solid #cbd6e2;background:white;border-radius:8px;padding:7px 10px;color:#3c5068;font-size:12px;cursor:pointer}
+.feedback{display:none;background:var(--greenbg);color:#20533d;border-radius:8px;padding:9px 10px;margin-top:8px;font-size:12px}.feedback.show{display:block}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.steps div{background:#f3f7fa;border:1px solid var(--line);border-radius:9px;padding:9px}.steps b{display:block;color:var(--green);font-size:12px}.steps span{font-size:12px;color:#5b6c80}
+.options{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.option{border:1px solid var(--line);border-radius:10px;padding:11px}.option h4{display:flex;justify-content:space-between;gap:6px}.badge{font-size:10px;background:#edf2f7;border-radius:5px;padding:3px 6px}
+.footer{display:flex;justify-content:space-between;gap:8px;margin-top:14px}
+@media(max-width:760px){.intro,.grid,.options{grid-template-columns:1fr}.wide{grid-column:auto}.steps{grid-template-columns:1fr}.card{padding:13px}}
+</style>
+</head>
+<body>
+<header><div class="head">
+ <div class="eyebrow">Database Management Systems · Module 2</div>
+ <h1>ER & EER-to-Relational Mapping</h1>
+ <p class="sub">An interactive walkthrough of ER mapping Steps 1–7, followed by specialization, generalization, shared subclasses and categories.</p>
+ <div class="meta"><span>Student learning demo</span><span>Sections 9.1 and 9.2</span><span>MariaDB-style SQL</span></div>
+</div></header>
+<main>
+ <div class="intro">
+  <section class="card">
+   <h2>What is the goal of mapping?</h2>
+   <p class="lead">Convert the ER/EER diagram into relations while preserving the entities, relationships, keys, cardinality and participation rules.</p>
+   <div class="steps">
+    <div><b>ER model</b><span>Entities, attributes, relationships</span></div>
+    <div><b>Mapping rules</b><span>Decide where keys and attributes go</span></div>
+    <div><b>Relational schema</b><span>Tables, PKs, FKs and constraints</span></div>
+   </div>
+  </section>
+  <section class="card">
+   <h2>Notation used</h2>
+   <p><b>PK</b> primary key · <b>FK</b> foreign key · <b>UQ</b> UNIQUE · <b>NULL</b> optional value.</p>
+   <div class="callout">A foreign key preserves a valid reference. It does not automatically enforce every minimum-participation or cross-table EER rule.</div>
+  </section>
+ </div>
+
+ <div class="topnav">
+  <button class="active" onclick="page('er',this)">ER mapping · Steps 1–7</button>
+  <button onclick="page('eer',this)">Specialization & generalization</button>
+  <button onclick="page('shared',this)">Shared subclass & category</button>
+  <button onclick="page('revision',this)">Quick revision</button>
+ </div>
+
+ <section id="er" class="page active">
+  <div class="card">
+   <h2>ER-to-relational mapping · Steps 1–7</h2>
+   <p>Choose a step. See the ER construct, the mapping rule and the resulting schema.</p>
+   <div class="subnav" id="stepNav">
+    <button class="active" onclick="step(1,this)">1 · Strong entity</button>
+    <button onclick="step(2,this)">2 · Weak entity</button>
+    <button onclick="step(3,this)">3 · 1:1</button>
+    <button onclick="step(4,this)">4 · 1:N</button>
+    <button onclick="step(5,this)">5 · M:N</button>
+    <button onclick="step(6,this)">6 · Multivalued</button>
+    <button onclick="step(7,this)">7 · N-ary</button>
+   </div>
+
+   <div class="step active" id="step1">
+    <div class="grid">
+     <div class="card">
+      <h3>Step 1 · Regular (strong) entity</h3>
+      <div class="diagram"><div class="entity">EMPLOYEE<small>Eid · Name · Address · Salary</small></div><span class="arrow">→</span><div class="schema">EMPLOYEE(Eid PK, FirstName, LastName, Street, City, Salary)</div></div>
+      <p>A strong entity has its own key. Create one relation for it. Composite attributes are split into their simple components.</p>
+      <div class="rule"><b>Remember:</b> Derived attributes such as Age are normally calculated, not stored. Other candidate keys can be protected with UNIQUE and NOT NULL.</div>
+     </div>
+     <div class="card">
+      <h3>Try changing the attributes</h3>
+      <div class="controlrow">
+       <div class="control"><label><input type="checkbox" id="composite" checked onchange="entityPreview()"> Composite Name/Address</label></div>
+       <div class="control"><label><input type="checkbox" id="derived" onchange="entityPreview()"> Store derived Age</label></div>
+       <div class="control"><label><input type="checkbox" id="otherkey" checked onchange="entityPreview()"> Other candidate key</label></div>
+      </div>
+      <div id="entityResult" class="result"></div>
+     </div>
+     <div class="card wide">
+      <h3>Attribute mapping at a glance</h3>
+      <table><tr><th>Attribute</th><th>Example</th><th>What happens?</th></tr>
+       <tr><td>Simple</td><td>Salary</td><td>One column</td></tr>
+       <tr><td>Composite</td><td>Name → FirstName, LastName</td><td>Store simple components</td></tr>
+       <tr><td>Derived</td><td>Age from DOB</td><td>Usually calculate when needed</td></tr>
+       <tr><td>Multivalued</td><td>Phone numbers</td><td>Separate relation in Step 6</td></tr>
+      </table>
+     </div>
+    </div>
+   </div>
+
+   <div class="step" id="step2">
+    <div class="grid">
+     <div class="card">
+      <h3>Step 2 · Weak entity</h3>
+      <div class="diagram"><div class="entity">EMPLOYEE<small>Eid (PK)</small></div><span class="arrow">1 : N</span><div class="diamond">identifies</div><div class="entity" style="border:4px double #a66b20;background:#fff5e6;color:#7b5013">DEPENDENT<small>DepName*</small></div></div>
+      <p>A weak entity cannot be identified by its own partial key alone. It borrows the owner's primary key.</p>
+      <div class="callout warn">DepName is a partial key: two different employees may each have a dependent named Ravi.</div>
+     </div>
+     <div class="card">
+      <h3>Resulting relation</h3>
+      <div class="schema">DEPENDENT(
+  <span class="pk">Eid PK, FK</span>,
+  <span class="pk">DepName PK</span>,
+  BirthDate
+)</div>
+      <p>The complete primary key is (Eid, DepName). The foreign key points to EMPLOYEE(Eid).</p>
+      <table><tr><th>Eid</th><th>DepName</th><th>BirthDate</th></tr><tr><td>10</td><td>Ravi</td><td>2010-02-14</td></tr><tr><td>11</td><td>Ravi</td><td>2012-07-19</td></tr></table>
+      <p class="small">Same DepName is allowed for different employees because the complete key is different.</p>
+     </div>
+     <div class="card wide">
+      <h3>MariaDB example</h3>
+      <div class="code"><button onclick="copy('weakSQL')">Copy SQL</button><pre id="weakSQL" class="schema">CREATE TABLE Dependent (
+    Eid INT NOT NULL,
+    DepName VARCHAR(50) NOT NULL,
+    BirthDate DATE,
+    PRIMARY KEY (Eid, DepName),
+    FOREIGN KEY (Eid) REFERENCES Employee(Eid)
+        ON DELETE CASCADE
+);</pre></div>
+      <p class="small">ON DELETE CASCADE is one possible policy: deleting an owner also deletes its dependent rows. Choose the deletion rule according to the application.</p>
+     </div>
+    </div>
+   </div>
+
+   <div class="step" id="step3">
+    <div class="card">
+     <h3>Step 3 · Binary one-to-one (1:1)</h3>
+     <div class="diagram"><div class="entity">DEPARTMENT</div><span class="arrow">1 : 1</span><div class="entity">EMPLOYEE</div></div>
+     <p>Each department has one manager; an employee manages at most one department. Choose one of three mapping alternatives.</p>
+     <div class="controlrow">
+      <div class="control"><label for="oneOne">Mapping alternative</label><select id="oneOne" onchange="oneOnePreview()"><option value="fk">1 · Foreign key</option><option value="merge">2 · Merge relations</option><option value="table">3 · Separate relationship table</option></select></div>
+      <div class="control"><label for="oneSide">Total participation</label><select id="oneSide" onchange="oneOnePreview()"><option value="dept">DEPARTMENT side</option><option value="emp">EMPLOYEE side</option><option value="both">Both sides</option><option value="none">Neither side</option></select></div>
+     </div>
+     <div id="oneOneResult" class="result"></div>
+     <div class="callout">Foreign-key approach: place the FK preferably on the side with total participation. UNIQUE enforces the 1:1 maximum; NOT NULL enforces mandatory participation on the FK-holding side.</div>
+    </div>
+   </div>
+
+   <div class="step" id="step4">
+    <div class="grid">
+     <div class="card">
+      <h3>Step 4 · Binary one-to-many (1:N)</h3>
+      <div class="diagram"><div class="entity">DEPARTMENT<small>1 side</small></div><span class="arrow">1 → N</span><div class="entity">EMPLOYEE<small>N side</small></div></div>
+      <p>One department can have many employees. Each employee belongs to at most one department.</p>
+      <div class="callout">Put the primary key of the 1-side into the N-side table as a foreign key.</div>
+     </div>
+     <div class="card">
+      <h3>Standard mapping</h3>
+      <div class="schema">DEPARTMENT(Did PK, Dname)
+EMPLOYEE(
+  Eid PK, Name,
+  <span class="fk">Did FK</span>,
+  JoinedDate
+)</div>
+      <p>JoinedDate is a relationship attribute, so it can be placed on the N-side relation.</p>
+     </div>
+     <div class="card wide">
+      <h3>Compare the two alternatives</h3>
+      <div class="controlrow"><div class="control"><label for="oneMany">Mapping</label><select id="oneMany" onchange="oneManyPreview()"><option value="fk">Foreign key on N-side</option><option value="separate">Separate relationship table</option></select></div><div class="control"><label for="nTotal">Employee participation</label><select id="nTotal" onchange="oneManyPreview()"><option value="total">Total (mandatory)</option><option value="partial">Partial (optional)</option></select></div></div>
+      <div id="oneManyResult" class="result"></div>
+      <p class="small">A separate relationship table can be useful for sparse optional relationships. In that table, the N-side key must be UNIQUE (or the primary key) to preserve the 1:N constraint.</p>
+     </div>
+    </div>
+   </div>
+
+   <div class="step" id="step5">
+    <div class="grid">
+     <div class="card">
+      <h3>Step 5 · Binary many-to-many (M:N)</h3>
+      <div class="diagram"><div class="entity">EMPLOYEE</div><span class="arrow">M : N</span><div class="diamond">WORKS_ON</div><span class="arrow">M : N</span><div class="entity">PROJECT</div></div>
+      <p>An employee can work on many projects. A project can have many employees.</p>
+      <div class="callout">Create a separate bridge relation. A single FK in EMPLOYEE or PROJECT cannot store all possible combinations.</div>
+     </div>
+     <div class="card">
+      <h3>Mapping</h3>
+      <div class="schema">WORKS_ON(
+  <span class="pk">Eid PK, FK</span>,
+  <span class="pk">Pid PK, FK</span>,
+  Hours
+)</div>
+      <p>The two entity keys become foreign keys. Their combination normally forms the composite primary key. Hours describes the relationship, so it belongs here.</p>
+     </div>
+     <div class="card wide">
+      <h3>Explore relationship rows</h3>
+      <table><tr><th>Eid</th><th>Pid</th><th>Hours</th></tr><tr><td>10</td><td>P1</td><td>12</td></tr><tr><td>10</td><td>P2</td><td>8</td></tr><tr><td>11</td><td>P1</td><td>15</td></tr></table>
+      <p class="small">Eid 10 appears twice because the employee works on two projects. P1 appears twice because the project has two employees.</p>
+      <div class="code"><button onclick="copy('mtonSQL')">Copy SQL</button><pre id="mtonSQL" class="schema">CREATE TABLE Works_On (
+    Eid INT NOT NULL,
+    Pid INT NOT NULL,
+    Hours DECIMAL(5,2),
+    PRIMARY KEY (Eid, Pid),
+    FOREIGN KEY (Eid) REFERENCES Employee(Eid),
+    FOREIGN KEY (Pid) REFERENCES Project(Pid)
+);</pre></div>
+     </div>
+    </div>
+   </div>
+
+   <div class="step" id="step6">
+    <div class="grid">
+     <div class="card">
+      <h3>Step 6 · Multivalued attribute</h3>
+      <div class="diagram"><div class="entity">EMPLOYEE<small>Eid</small></div><span class="arrow">1 : N</span><div class="entity">EMP_PHONE<small>Eid · Phone</small></div></div>
+      <p>An employee may have several phone numbers. Do not store a comma-separated list in one Phone column.</p>
+      <div class="callout">Create a separate relation containing the owner's key and one value per row.</div>
+     </div>
+     <div class="card">
+      <h3>Mapping and sample data</h3>
+      <div class="schema">EMP_PHONE(
+  <span class="pk">Eid PK, FK</span>,
+  <span class="pk">Phone PK</span>
+)</div>
+      <table><tr><th>Eid</th><th>Phone</th></tr><tr><td>10</td><td>9876543210</td></tr><tr><td>10</td><td>9123456780</td></tr><tr><td>11</td><td>9988776655</td></tr></table>
+      <p class="small">The combined key (Eid, Phone) allows each employee to have multiple distinct numbers.</p>
+     </div>
+     <div class="card wide">
+      <h3>What if an employee has no phone number?</h3>
+      <div class="controlrow"><div class="control"><label for="phoneCount">Phone numbers for Eid 12</label><select id="phoneCount" onchange="phonePreview()"><option value="0">0 phones</option><option value="1">1 phone</option><option value="2">2 phones</option></select></div></div>
+      <div id="phoneResult" class="result"></div>
+      <p class="small">Zero phone numbers means zero rows for that employee in EMP_PHONE. It does not require a row with a NULL phone value.</p>
+     </div>
+    </div>
+   </div>
+
+   <div class="step" id="step7">
+    <div class="grid">
+     <div class="card">
+      <h3>Step 7 · N-ary relationship</h3>
+      <p>An n-ary relationship connects three or more entity types. Example: a supplier supplies a part to a project.</p>
+      <div class="diagram"><div class="entity">SUPPLIER</div><div class="entity">PART</div><div class="entity">PROJECT</div><div class="diamond">SUPPLIES</div></div>
+      <p>The quantity supplied depends on the complete combination of supplier, part and project.</p>
+      <div class="callout warn">Do not automatically split a ternary relationship into three binary relationships. The split can create combinations that never existed in the original data.</div>
+     </div>
+     <div class="card">
+      <h3>Basic mapping</h3>
+      <div class="schema">SUPPLY(
+  <span class="pk">SupplierId PK, FK</span>,
+  <span class="pk">PartId PK, FK</span>,
+  <span class="pk">ProjectId PK, FK</span>,
+  Quantity
+)</div>
+      <p>Include each participating entity's key as an FK and include the relationship attributes.</p>
+     </div>
+     <div class="card wide">
+      <h3>Key constraint changes the primary key</h3>
+      <div class="controlrow"><div class="control"><label for="supplyRule">Business rule</label><select id="supplyRule" onchange="supplyPreview()"><option value="all">No extra key constraint</option><option value="partproject">Each Part + Project pair has at most one Supplier</option></select></div></div>
+      <div id="supplyResult" class="result"></div>
+      <p class="small">Usually all participating keys form the primary key. If a key constraint says one combination determines the remaining participant, a smaller candidate key may exist.</p>
+     </div>
+     <div class="card wide">
+      <h3>Why can a binary split lose information?</h3>
+      <p>Original ternary fact: Supplier S1 supplies Part P1 to Project J1. If we retain only separate Supplier–Part, Supplier–Project and Part–Project pairs, those three pairings do not necessarily prove which exact triple occurred.</p>
+      <table><tr><th>Original triple</th><th>Supplier–Part</th><th>Supplier–Project</th><th>Part–Project</th></tr><tr><td>(S1, P1, J1)</td><td>(S1, P1)</td><td>(S1, J1)</td><td>(P1, J1)</td></tr></table>
+      <div class="callout warn">When independent binary relations are joined later, they may combine compatible pairs into an extra triple. That is a spurious combination not present in the original ternary relation.</div>
+     </div>
+    </div>
+   </div>
+   <div class="actions"><button class="btn secondary" onclick="stepMove(-1)">← Previous step</button><button class="btn" onclick="stepMove(1)">Next step →</button></div>
+  </div>
+ </section>
+
+ <section id="eer" class="page">
+  <div class="card">
+   <h2>Specialization and generalization</h2>
+   <div class="diagram"><div class="entity">PERSON<small>Id, Name</small></div><span class="arrow">ISA</span><div class="entity">STUDENT<small>Program</small></div><div class="entity">STAFF<small>Salary</small></div></div>
+   <div class="grid">
+    <div class="card"><h3>Specialization · top-down</h3><p>Start with a general superclass and divide it into more specific subclasses.</p><div class="callout">PERSON → STUDENT and STAFF</div></div>
+    <div class="card"><h3>Generalization · bottom-up</h3><p>Start with specific entity types and combine their common attributes into one superclass.</p><div class="callout">STUDENT + STAFF → PERSON</div></div>
+   </div>
+   <div class="grid" style="margin-top:12px">
+    <div class="card"><h3>Disjoint vs overlapping</h3><p><b>Disjoint:</b> one person can belong to at most one subclass.</p><p><b>Overlapping:</b> one person can belong to more than one subclass.</p></div>
+    <div class="card"><h3>Total vs partial</h3><p><b>Total:</b> every superclass entity must belong to at least one subclass.</p><p><b>Partial:</b> a superclass entity may belong to no subclass.</p></div>
+   </div>
+  </div>
+  <div class="card" style="margin-top:12px">
+   <h2>Compare the four mapping options</h2>
+   <p>Change the constraints and select an option. The preview explains whether the option fits the selected hierarchy.</p>
+   <div class="controlrow">
+    <div class="control"><label for="eerDisjoint">Membership</label><select id="eerDisjoint" onchange="eerPreview()"><option value="disjoint">Disjoint</option><option value="overlap">Overlapping</option></select></div>
+    <div class="control"><label for="eerTotal">Coverage</label><select id="eerTotal" onchange="eerPreview()"><option value="total">Total</option><option value="partial">Partial</option></select></div>
+    <div class="control"><label for="eerOption">Option</label><select id="eerOption" onchange="eerPreview()"><option value="A">8A · Superclass + subclasses</option><option value="B">8B · Subclasses only</option><option value="C">8C · Single relation + type</option><option value="D">8D · Single relation + flags</option></select></div>
+   </div>
+   <div id="eerSummary" class="result"></div>
+   <div id="eerSchema" class="schema"></div>
+   <div id="eerExplain" class="callout"></div>
+   <div class="options" style="margin-top:13px">
+    <div class="option"><h4>8A · Superclass + subclasses <span class="badge">Flexible</span></h4><div class="schema">PERSON(Id PK, Name)
+STUDENT(Id PK/FK, Program)
+STAFF(Id PK/FK, Salary)</div><p class="small">Common data stored once; join superclass with subclass to reconstruct complete rows.</p></div>
+    <div class="option"><h4>8B · Subclasses only <span class="badge">Total</span></h4><div class="schema">STUDENT(Id PK, Name, Program)
+STAFF(Id PK, Name, Salary)</div><p class="small">Requires total specialization. Best for disjoint subclasses; overlap repeats common data.</p></div>
+    <div class="option"><h4>8C · Single type column <span class="badge">Disjoint</span></h4><div class="schema">PERSON(Id PK, Name,
+ Type, Program, Salary)</div><p class="small">One discriminator identifies one disjoint subclass. Non-applicable fields may be NULL.</p></div>
+    <div class="option"><h4>8D · Multiple flags <span class="badge">Overlap</span></h4><div class="schema">PERSON(Id PK, Name,
+ IsStudent, IsStaff,
+ Program, Salary)</div><p class="small">Boolean flags can represent simultaneous subclass membership; CHECK constraints can enforce disjoint or total rules.</p></div>
+   </div>
+  </div>
+  <div class="quiz"><strong>Which option naturally represents a person who can be both STUDENT and STAFF?</strong><div class="choices"><button onclick="answer('eerQuiz','A')">8A</button><button onclick="answer('eerQuiz','B')">8B</button><button onclick="answer('eerQuiz','C')">8C</button><button onclick="answer('eerQuiz','D')">8D</button></div><div id="eerQuiz" class="feedback"></div></div>
+ </section>
+
+ <section id="shared" class="page">
+  <div class="grid">
+   <div class="card">
+    <h2>Shared subclass = intersection</h2>
+    <p>A shared subclass belongs to all its parent classes at the same time.</p>
+    <div class="diagram"><div class="entity">STUDENT</div><span class="arrow">∩</span><div class="entity" style="border-color:#23815e;background:#eaf6ef">TEACHING_ASSISTANT</div><span class="arrow">∩</span><div class="entity">STAFF</div></div>
+    <div class="callout"><b>Example:</b> A teaching assistant is both a STUDENT and a STAFF member.</div>
+    <div class="schema">STUDENT(Id PK, Program)
+STAFF(Id PK, Salary)
+TEACHING_ASSISTANT(
+  <span class="pk">Id PK</span>,
+  Hours,
+  <span class="fk">Id FK → STUDENT(Id)</span>,
+  <span class="fk">Id FK → STAFF(Id)</span>
+)</div>
+    <p class="small">The shared subclass key is also a foreign key to each parent. Both parent rows must exist.</p>
+   </div>
+   <div class="card">
+    <h2>Category = union</h2>
+    <p>A category member can come from any one of several different entity types.</p>
+    <div class="diagram"><div class="entity">PERSON</div><div class="entity">BANK</div><div class="entity">COMPANY</div><span class="arrow">→ UNION →</span><div class="entity" style="border-color:#23815e;background:#eaf6ef">OWNER</div></div>
+    <div class="callout"><b>Example:</b> An owner may be a person, a bank or a company—not all three.</div>
+    <p class="small">If source keys have different formats, create a surrogate key such as OwnerId.</p>
+   </div>
+   <div class="card wide">
+    <h3>Interactive category membership</h3>
+    <div class="controlrow">
+     <div class="control"><label for="ownerSource">Choose source</label><select id="ownerSource" onchange="ownerPreview()"><option value="PERSON">PERSON</option><option value="BANK">BANK</option><option value="COMPANY">COMPANY</option></select></div>
+     <div class="control"><label for="ownerSourceKey">Source key</label><input id="ownerSourceKey" value="P-101" oninput="ownerPreview()" style="width:100px"></div>
+     <button class="btn" onclick="assignOwner()">Assign OwnerId</button>
+    </div>
+    <div id="ownerResult" class="result"></div>
+    <div class="schema">OWNER(<span class="pk">OwnerId PK</span>)
+PERSON(PersonId PK, <span class="fk">OwnerId FK UQ NULL</span>)
+BANK(BankId PK, <span class="fk">OwnerId FK UQ NULL</span>)
+COMPANY(CompanyId PK, <span class="fk">OwnerId FK UQ NULL</span>)</div>
+    <p class="small">A source entity outside a partial category may have OwnerId = NULL. For a category member, the OwnerId links the source row to OWNER.</p>
+    <div class="callout warn">These FKs and UNIQUE constraints do not by themselves guarantee that every OWNER has exactly one source row or prevent the same OwnerId from being reused across different source tables. Enforce those cross-table rules using suitable triggers or controlled transactions.</div>
+   </div>
+   <div class="card wide">
+    <h3>Intersection vs union</h3>
+    <table><tr><th>Shared subclass</th><th>Category</th></tr><tr><td>Intersection: member belongs to all participating parent classes.</td><td>Union: member comes from any one participating source class.</td></tr><tr><td>TEACHING_ASSISTANT = STUDENT AND STAFF.</td><td>OWNER = PERSON OR BANK OR COMPANY.</td></tr><tr><td>Common inherited key references each parent.</td><td>Surrogate key may be needed when source keys differ.</td></tr></table>
+   </div>
+  </div>
+  <div class="quiz"><strong>OWNER is a category of PERSON, BANK and COMPANY. What does union mean?</strong><div class="choices"><button onclick="answer('ownerQuiz','all')">Every owner must be all three</button><button onclick="answer('ownerQuiz','any')">An owner can be any one source type</button></div><div id="ownerQuiz" class="feedback"></div></div>
+ </section>
+
+ <section id="revision" class="page">
+  <div class="card">
+   <h2>Quick revision · ER mapping Steps 1–7</h2>
+   <table>
+    <tr><th>Step</th><th>ER construct</th><th>Relational mapping</th></tr>
+    <tr><td>1</td><td>Strong entity</td><td>One relation; flatten composite attributes; select PK</td></tr>
+    <tr><td>2</td><td>Weak entity</td><td>Owner PK as FK + partial key; combined PK</td></tr>
+    <tr><td>3</td><td>1:1 relationship</td><td>Unique FK, merge relations, or separate relationship table</td></tr>
+    <tr><td>4</td><td>1:N relationship</td><td>1-side PK becomes FK on N-side; separate table is an alternative</td></tr>
+    <tr><td>5</td><td>M:N relationship</td><td>Bridge relation with both participant keys and relationship attributes</td></tr>
+    <tr><td>6</td><td>Multivalued attribute</td><td>Separate owner-value relation</td></tr>
+    <tr><td>7</td><td>N-ary relationship</td><td>Relation with all participant FKs; key depends on constraints</td></tr>
+   </table>
+  </div>
+  <div class="card" style="margin-top:12px">
+   <h2>Quick revision · EER mapping</h2>
+   <table>
+    <tr><th>Concept</th><th>Remember</th></tr>
+    <tr><td>Specialization</td><td>Top-down: superclass to subclasses</td></tr>
+    <tr><td>Generalization</td><td>Bottom-up: specific classes to superclass</td></tr>
+    <tr><td>Disjoint / overlapping</td><td>At most one subclass / multiple subclass membership allowed</td></tr>
+    <tr><td>Total / partial</td><td>Every superclass entity must belong / some may belong to none</td></tr>
+    <tr><td>8A</td><td>Superclass + subclass tables</td></tr>
+    <tr><td>8B</td><td>Subclass tables only; requires total specialization</td></tr>
+    <tr><td>8C</td><td>Single table + one type column; disjoint</td></tr>
+    <tr><td>8D</td><td>Single table + multiple flags; supports overlap</td></tr>
+    <tr><td>Shared subclass</td><td>Intersection: belongs to all parent classes</td></tr>
+    <tr><td>Category</td><td>Union: comes from any one source class</td></tr>
+   </table>
+  </div>
+  <div class="quiz"><strong>Test 1: Where does the FK go in a 1:N relationship?</strong><div class="choices"><button onclick="answer('rev1','one')">1-side</button><button onclick="answer('rev1','many')">N-side</button></div><div id="rev1" class="feedback"></div></div>
+  <div class="quiz"><strong>Test 2: Which ER construct normally needs a bridge relation?</strong><div class="choices"><button onclick="answer('rev2','one')">1:N</button><button onclick="answer('rev2','mn')">M:N</button></div><div id="rev2" class="feedback"></div></div>
+  <div class="quiz"><strong>Test 3: A shared subclass represents which set operation?</strong><div class="choices"><button onclick="answer('rev3','union')">Union</button><button onclick="answer('rev3','intersection')">Intersection</button></div><div id="rev3" class="feedback"></div></div>
+  <div class="quiz"><strong>Test 4: A category represents which set operation?</strong><div class="choices"><button onclick="answer('rev4','union')">Union</button><button onclick="answer('rev4','intersection')">Intersection</button></div><div id="rev4" class="feedback"></div></div>
+ </section>
+
+ <div class="footer"><button class="btn secondary" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑ Back to top</button><button class="btn" onclick="window.print()">Print learning notes</button></div>
+ <p class="small" style="text-align:center;margin-top:16px">ER & EER-to-Relational Mapping · Module 2 · Student learning demo · Illustrative examples</p>
+</main>
+<script>
+let currentStep=1,ownerCounter=700;
+function page(id,btn){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.topnav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');window.scrollTo({top:0,behavior:'smooth'});}
+function step(n,btn){currentStep=n;document.querySelectorAll('.step').forEach(x=>x.classList.remove('active'));document.getElementById('step'+n).classList.add('active');document.querySelectorAll('#stepNav button').forEach(x=>x.classList.remove('active'));if(btn)btn.classList.add('active');else document.querySelectorAll('#stepNav button')[n-1].classList.add('active');}
+function stepMove(d){step(Math.max(1,Math.min(7,currentStep+d)));}
+function entityPreview(){
+ let comp=document.getElementById('composite').checked,derived=document.getElementById('derived').checked,other=document.getElementById('otherkey').checked;
+ let fields=comp?'Eid PK, FirstName, LastName, Street, City, Salary':'Eid PK, Name, Address, Salary';
+ if(derived)fields+=', Age';
+ if(other)fields+=', Email UQ NOT NULL';
+ document.getElementById('entityResult').innerHTML='<h4>EMPLOYEE relation</h4><div class="schema">EMPLOYEE('+fields+')</div><p>'+(comp?'Name and Address are split into their simple components.':'Name and Address remain single columns in this preview.')+'</p><p>'+(derived?'Age is stored in this version; it can become outdated.':'Age is derived from DOB when needed and is not stored.')+'</p><p>'+(other?'Email is another candidate key protected by UNIQUE and NOT NULL.':'No additional candidate key is shown.')+'</p>';
+}
+function oneOnePreview(){
+ let choice=document.getElementById('oneOne').value,side=document.getElementById('oneSide').value,out='';
+ if(choice==='fk'){
+  let holder=side==='emp'?'EMPLOYEE':'DEPARTMENT';
+  let mandatory=side==='none'?'optional':side==='both'?'mandatory on either FK-holding side':side==='emp'?'EMPLOYEE':'DEPARTMENT';
+  out='<h4>Alternative 1 · Foreign key</h4><div class="schema">DEPARTMENT(Did PK, Dname, ManagerEid FK UQ'+(side==='dept'?' NOT NULL':'')+')\\nEMPLOYEE(Eid PK, Name)</div><p>Place the FK in '+holder+'. UNIQUE ensures one-to-one. NOT NULL is needed if every '+holder+' row must participate. If the opposite side also has total participation, an FK alone does not guarantee it.</p>';
+ }else if(choice==='merge'){
+  out='<h4>Alternative 2 · Merge relations</h4><div class="schema">DEPT_MANAGER(\\n  Did PK, Dname,\\n  ManagerEid UQ, ManagerName,\\n  StartDate\\n)</div><p>Combine attributes from both entity sets and the relationship into one relation. This is especially suitable when both sides have total participation. If participation is optional, merging can create many NULLs or complicate representation.</p>';
+ }else{
+  out='<h4>Alternative 3 · Separate relationship relation</h4><div class="schema">DEPARTMENT(Did PK, Dname)\\nEMPLOYEE(Eid PK, Name)\\nMANAGES(\\n  Did PK, FK,\\n  Eid UQ, FK,\\n  StartDate\\n)</div><p>Each relationship occurrence is stored as a row. Did as PK and Eid as UNIQUE enforce one-to-one. This is useful when participation is optional and relationship attributes belong to the association.</p>';
+ }
+ document.getElementById('oneOneResult').innerHTML=out;
+}
+function oneManyPreview(){
+ let method=document.getElementById('oneMany').value,total=document.getElementById('nTotal').value,out='';
+ if(method==='fk'){
+  out='<h4>Foreign key on N-side</h4><div class="schema">DEPARTMENT(Did PK, Dname)\\nEMPLOYEE(Eid PK, Name, Did FK'+(total?' NOT NULL':' NULL')+', JoinedDate)</div><p>Did is copied into EMPLOYEE. '+(total?'NOT NULL ensures every employee has a department.':'NULL allows an employee to have no department assigned.')+' JoinedDate is stored with the employee because it describes that employee–department association.</p>';
+ }else{
+  out='<h4>Separate relationship table</h4><div class="schema">DEPARTMENT(Did PK, Dname)\\nEMPLOYEE(Eid PK, Name)\\nASSIGNED_TO(\\n  Eid PK, FK,\\n  Did FK,\\n  JoinedDate\\n)</div><p>Each employee appears at most once in ASSIGNED_TO because Eid is its primary key. '+(total?'For total employee participation, every EMPLOYEE must have a matching ASSIGNED_TO row; a simple FK does not enforce this minimum.':'Employees with no department simply have no ASSIGNED_TO row.')+'</p>';
+ }
+ document.getElementById('oneManyResult').innerHTML=out;
+}
+function phonePreview(){
+ let n=Number(document.getElementById('phoneCount').value),rows='';
+ if(n===0)rows='<p><b>EMP_PHONE contains no row for Eid 12.</b></p><table><tr><th>Eid</th><th>Phone</th></tr><tr><td colspan="2">No matching rows</td></tr></table>';
+ if(n===1)rows='<table><tr><th>Eid</th><th>Phone</th></tr><tr><td>12</td><td>9876543210</td></tr></table>';
+ if(n===2)rows='<table><tr><th>Eid</th><th>Phone</th></tr><tr><td>12</td><td>9876543210</td></tr><tr><td>12</td><td>9123456780</td></tr></table>';
+ document.getElementById('phoneResult').innerHTML='<h4>EMP_PHONE rows</h4>'+rows;
+}
+function supplyPreview(){
+ let rule=document.getElementById('supplyRule').value;
+ if(rule==='all')document.getElementById('supplyResult').innerHTML='<h4>Primary key: all three participant keys</h4><div class="schema">PRIMARY KEY (SupplierId, PartId, ProjectId)</div><p>Without an additional key constraint, the same supplier-part-project triple is the relationship occurrence. The three-key combination identifies it.</p>';
+ else document.getElementById('supplyResult').innerHTML='<h4>Candidate key: (PartId, ProjectId)</h4><div class="schema">SUPPLY(\\n  SupplierId FK,\\n  <span class="pk">PartId PK, FK</span>,\\n  <span class="pk">ProjectId PK, FK</span>,\\n  Quantity\\n)</div><p>The rule says each part/project pair has at most one supplier. Therefore (PartId, ProjectId) uniquely identifies the supply row. SupplierId remains a foreign key but is not needed in this candidate key.</p>';
+}
+function eerPreview(){
+ let m=document.getElementById('eerDisjoint').value,c=document.getElementById('eerTotal').value,o=document.getElementById('eerOption').value;
+ let overlap=m==='overlap',total=c==='total',text='',schema='',explain='',bad=false;
+ if(o==='A'){
+  text='8A works for '+c+' and '+m+' specialization.';
+  schema='PERSON(Id PK, Name)\\nSTUDENT(Id PK/FK → PERSON, Program)\\nSTAFF(Id PK/FK → PERSON, Salary)';
+  explain='Common attributes are stored once in PERSON. Join PERSON with a subclass relation to retrieve the full subclass entity. Extra logic is needed to enforce total coverage and disjointness where required.';
+ }else if(o==='B'){
+  schema='STUDENT(Id PK, Name, Program)\\nSTAFF(Id PK, Name, Salary)';
+  if(!total){text='Not suitable: 8B requires total specialization.';explain='A PERSON who belongs to no subclass would have no row in either subclass table. That superclass entity and its common data would be lost.';bad=true;}
+  else if(overlap){text='Possible, but overlap duplicates common attributes.';explain='A person who is both student and staff must appear in both tables. Name is repeated and must be kept consistent.';}
+  else{text='Good fit: total and disjoint specialization.';explain='Every PERSON appears in exactly one subclass table. No superclass join is needed, but common attributes are repeated in each subclass table.';}
+ }else if(o==='C'){
+  schema='PERSON(Id PK, Name, Type, Program NULL, Salary NULL)';
+  if(overlap){text='Not suitable for overlap with one Type column.';explain='A single discriminator can identify only one subclass at a time. Use 8D or 8A for overlapping membership.';bad=true;}
+  else{text='Suitable for disjoint specialization.';explain='Type stores STUDENT or STAFF. Non-applicable attributes are NULL. For partial coverage, Type may be NULL or use a distinct value for superclass-only entities. For total coverage, every row needs a valid subclass type.';}
+ }else{
+  schema='PERSON(\\n Id PK, Name,\\n IsStudent BOOLEAN,\\n IsStaff BOOLEAN,\\n Program NULL, Salary NULL\\n)';
+  text='8D uses independent Boolean flags and supports '+m+' membership.';
+  explain=(overlap?'Both flags may be TRUE for a person who belongs to both subclasses. ':'A CHECK constraint can prevent both flags from being TRUE. ')+(total?'For total specialization, at least one flag must be TRUE.':'For partial specialization, both flags may be FALSE.');
+ }
+ document.getElementById('eerSummary').innerHTML='<b>'+text+'</b>';
+ document.getElementById('eerSummary').style.borderColor=bad?'#d98c92':'#cfe4d8';
+ document.getElementById('eerSchema').textContent=schema;
+ document.getElementById('eerExplain').textContent=explain;
+}
+function ownerPreview(){
+ let source=document.getElementById('ownerSource').value,key=document.getElementById('ownerSourceKey').value||'(enter source key)';
+ document.getElementById('ownerResult').innerHTML='<b>Preview:</b> '+source+' row with key '+key+' is selected as a category member. Assign it a common OwnerId in OWNER and store that OwnerId in this source row. Other source rows can have OwnerId = NULL.';
+}
+function assignOwner(){
+ let source=document.getElementById('ownerSource').value,key=document.getElementById('ownerSourceKey').value||'(enter source key)',id=++ownerCounter;
+ document.getElementById('ownerResult').innerHTML='<b>Illustrative assignment created in this demo:</b><br>OWNER: OwnerId = '+id+'<br>'+source+': source key = '+key+', OwnerId = '+id+'<br><span class="small">This is a visual example only; no database is changed.</span>';
+}
+function answer(id,val){
+ const correct={eerQuiz:['D','Correct. Multiple flags represent simultaneous membership.'],ownerQuiz:['any','Correct. A category is a union: a member may come from any one source type.'],rev1:['many','Correct. The 1-side key is placed in the N-side relation.'],rev2:['mn','Correct. An M:N relationship needs its own bridge relation.'],rev3:['intersection','Correct. A shared subclass belongs to all participating parent classes.'],rev4:['union','Correct. A category member comes from any one participating source class.']};
+ let a=correct[id],el=document.getElementById(id);el.textContent=val===a[0]?a[1]:'Try again. Revisit the mapping rule and choose again.';el.classList.add('show');
+}
+function copy(id){
+ let t=document.getElementById(id).innerText;
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(()=>copyDone(id));}
+ else{let x=document.createElement('textarea');x.value=t;document.body.appendChild(x);x.select();document.execCommand('copy');x.remove();copyDone(id);}
+}
+function copyDone(id){let b=document.getElementById(id).parentElement.querySelector('button'),old=b.innerText;b.innerText='Copied';setTimeout(()=>b.innerText=old,1000);}
+entityPreview();oneOnePreview();oneManyPreview();phonePreview();supplyPreview();eerPreview();ownerPreview();
+</script>
+</body>
+</html>
