@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DBMS | Modification Anomalies Interactive Demonstration</title>
+<style>
+:root{--navy:#17324d;--teal:#087e83;--blue:#eaf3fb;--paper:#f5f8fb;--line:#d6e1ea;--muted:#536a7e;--red:#b42318;--redbg:#fff0ee;--green:#176b42;--greenbg:#eaf7ef;--amber:#8a5700;--amberbg:#fff6df}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--navy);font:16px/1.55 "Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(120deg,#173b59,#087e83);color:#fff;padding:28px max(18px,calc((100% - 1120px)/2))}
+header .eyebrow{font-size:12px;letter-spacing:1.8px;font-weight:700;opacity:.85}h1{margin:5px 0;font-size:clamp(25px,4vw,38px)}header p{margin:4px 0 0;color:#e3f3f3}
+main{max-width:1120px;margin:22px auto;padding:0 16px 55px}
+.card{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:15px 0;box-shadow:0 6px 20px #17324d0b}
+h2{margin:0 0 8px;color:#126a72;font-size:22px}h3{margin:0 0 8px;color:#245a81}
+.muted{color:var(--muted)}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+button{border:0;border-radius:9px;padding:10px 15px;background:#e8f0f6;color:var(--navy);font-weight:700;cursor:pointer}
+button.active,button.primary{background:var(--teal);color:white}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus,input:focus{outline:3px solid #f3c85b}
+.panel{display:none}.panel.active{display:block}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:10px 0}
+th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}
+th{background:#eaf2f7;color:#214d6c}
+tr.highlight td{background:#fff1c9}
+tr.danger td{background:#fff0ee}
+tr.good td{background:#eaf7ef}
+.callout{border-radius:11px;padding:13px 15px;margin:12px 0}
+.red{background:var(--redbg);border-left:5px solid #d04438;color:#76231d}
+.green{background:var(--greenbg);border-left:5px solid #2c9861;color:#174d32}
+.amber{background:var(--amberbg);border-left:5px solid #d49a2b;color:#694700}
+.blue{background:var(--blue);border-left:5px solid #4b8fbd}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.metric{background:#f5f9fc;border:1px solid var(--line);border-radius:12px;padding:14px}
+.metric b{display:block;font-size:24px;color:var(--teal)}
+.controls{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-top:12px}
+label{font-weight:650}input,select{padding:10px;border:1px solid #b9c9d6;border-radius:8px;font:inherit;max-width:100%}
+.result{background:#f4f8fb;border:1px dashed #a9bfce;border-radius:10px;padding:13px;margin-top:12px;min-height:52px}
+.step{padding:12px;border-radius:10px;background:#f2f7fa;margin:8px 0;border-left:4px solid var(--teal)}
+.small{font-size:13px}.tag{display:inline-block;background:#e8f1f7;padding:3px 9px;border-radius:30px;font-size:12px;font-weight:700}
+footer{text-align:center;color:var(--muted);padding:22px}
+@media(max-width:600px){.card{padding:15px}table{font-size:12px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">DATABASE MANAGEMENT SYSTEMS · MODULE 3</div>
+ <h1>1.2 Modification Anomalies</h1>
+ <p>How storing different facts in one relation creates update, insertion and deletion problems</p>
+</header>
+<main>
+<section class="card">
+ <h2>One table, three kinds of problems</h2>
+ <p>Consider the relation <b>ENROLMENT(StudentID, StudentName, CourseID, CourseName, Instructor, InstructorOffice)</b>.</p>
+ <p>It stores student details, course details and instructor details together in every enrolment row. The same facts are therefore repeated whenever a student takes multiple courses or a course has multiple enrolled students.</p>
+ <div class="grid">
+  <div class="metric"><b>Update</b><span>A repeated fact must be changed in every copy.</span></div>
+  <div class="metric"><b>Insertion</b><span>A fact cannot be recorded independently.</span></div>
+  <div class="metric"><b>Deletion</b><span>Removing one fact may accidentally remove another.</span></div>
+ </div>
+</section>
+<section class="card">
+ <h2>Sample ENROLMENT relation</h2>
+ <p class="muted">The same student, course and instructor facts appear in multiple rows.</p>
+ <div style="overflow-x:auto">
+ <table>
+  <thead><tr><th>StudentID</th><th>StudentName</th><th>CourseID</th><th>CourseName</th><th>Instructor</th><th>InstructorOffice</th></tr></thead>
+  <tbody id="baseRows">
+   <tr><td>S101</td><td>Anu</td><td>C10</td><td>DBMS</td><td>Dr. Rao</td><td>Block A-201</td></tr>
+   <tr><td>S101</td><td>Anu</td><td>C20</td><td>Python</td><td>Dr. Mehta</td><td>Block B-105</td></tr>
+   <tr><td>S102</td><td>Ravi</td><td>C10</td><td>DBMS</td><td>Dr. Rao</td><td>Block A-201</td></tr>
+   <tr><td>S103</td><td>Meera</td><td>C10</td><td>DBMS</td><td>Dr. Rao</td><td>Block A-201</td></tr>
+  </tbody>
+ </table>
+ </div>
+ <div class="callout blue"><b>Observe:</b> Anu's name is repeated across two enrolments. DBMS and Dr. Rao's office are repeated for every student enrolled in DBMS.</div>
+</section>
+
+<div class="tabs" role="tablist" aria-label="Anomaly demonstrations">
+ <button class="active" data-tab="update">1 · Update anomaly</button>
+ <button data-tab="insert">2 · Insertion anomaly</button>
+ <button data-tab="delete">3 · Deletion anomaly</button>
+</div>
+
+<section id="update" class="panel active card">
+ <span class="tag">ANOMALY 1</span><h2>Update anomaly</h2>
+ <p><b>Definition:</b> The same fact is stored in several rows and every copy must be changed consistently.</p>
+ <h3>Scenario: Dr. Rao changes office</h3>
+ <p>Dr. Rao moves from <b>Block A-201</b> to <b>Block C-310</b>. Since the instructor's office is repeated in three DBMS enrolment rows, all three copies must be updated.</p>
+ <div style="overflow-x:auto"><table><thead><tr><th>Student</th><th>Course</th><th>Instructor</th><th>Office</th></tr></thead><tbody id="updateRows">
+ <tr><td>Anu</td><td>DBMS</td><td>Dr. Rao</td><td>Block A-201</td></tr>
+ <tr><td>Ravi</td><td>DBMS</td><td>Dr. Rao</td><td>Block A-201</td></tr>
+ <tr><td>Meera</td><td>DBMS</td><td>Dr. Rao</td><td>Block A-201</td></tr>
+ </tbody></table></div>
+ <div class="controls"><button class="primary" id="updateOne">Update only one row</button><button id="updateAll">Update all three rows</button><button id="updateReset">Reset</button></div>
+ <div id="updateResult" class="result" aria-live="polite">Choose an action to see what happens when a repeated fact is changed.</div>
+ <div class="callout red"><b>Problem:</b> If only one row is updated, the database contains conflicting office details for the same instructor. If every row is not updated, the data becomes inconsistent.</div>
+</section>
+
+<section id="insert" class="panel card">
+ <span class="tag">ANOMALY 2</span><h2>Insertion anomaly</h2>
+ <p><b>Definition:</b> A fact cannot be inserted without supplying an unrelated fact.</p>
+ <h3>Scenario: A new course is announced</h3>
+ <p>Course C30, <b>Data Analytics</b>, is ready to be stored. However, no student has enrolled yet. The ENROLMENT relation requires a student enrolment row to hold the course information.</p>
+ <div class="grid">
+  <div class="metric"><b>C30</b>Course ID</div><div class="metric"><b>Data Analytics</b>Course name</div><div class="metric"><b>Dr. Iyer</b>Instructor</div>
+ </div>
+ <div class="controls"><button class="primary" id="insertTry">Try inserting the course without a student</button><button id="insertReset">Reset</button></div>
+ <div id="insertResult" class="result" aria-live="polite">The course exists, but no student is enrolled. Try the insertion.</div>
+ <div class="callout red"><b>Problem:</b> The course fact cannot be recorded independently in this combined relation. Supplying a fake or unrelated student enrolment would be incorrect.</div>
+ <div class="callout green"><b>Design improvement:</b> Store course information separately in a COURSE relation. An un-enrolled course can then be inserted without creating an ENROLMENT row.</div>
+</section>
+
+<section id="delete" class="panel card">
+ <span class="tag">ANOMALY 3</span><h2>Deletion anomaly</h2>
+ <p><b>Definition:</b> Deleting one fact unintentionally removes another fact that should remain.</p>
+ <h3>Scenario: The only student enrolled in a course withdraws</h3>
+ <p>Suppose Ravi is the only student enrolled in <b>C20 – Python</b>. Deleting Ravi's enrolment row also removes the only stored copy of the Python course and its instructor information.</p>
+ <div style="overflow-x:auto"><table><thead><tr><th>StudentID</th><th>StudentName</th><th>CourseID</th><th>CourseName</th><th>Instructor</th><th>Office</th></tr></thead><tbody id="deleteRows">
+ <tr><td>S201</td><td>Ravi</td><td>C20</td><td>Python</td><td>Dr. Mehta</td><td>Block B-105</td></tr>
+ </tbody></table></div>
+ <div class="controls"><button class="primary" id="deleteTry">Delete Ravi's enrolment</button><button id="deleteReset">Reset</button></div>
+ <div id="deleteResult" class="result" aria-live="polite">The row currently stores both the enrolment fact and the only copy of the course details.</div>
+ <div class="callout red"><b>Problem:</b> Deleting the enrolment also deletes the only record of C20, Python and Dr. Mehta's office from this relation.</div>
+ <div class="callout green"><b>Design improvement:</b> Keep course and instructor facts in their own relations. Deleting an enrolment then removes only the student-course association.</div>
+</section>
+
+<section class="card">
+ <h2>How normalization helps</h2>
+ <p>Separate facts according to the entities they describe. One possible decomposition is:</p>
+ <div class="grid">
+  <div class="step"><b>STUDENT</b><br>StudentID · StudentName</div>
+  <div class="step"><b>COURSE</b><br>CourseID · CourseName · InstructorID</div>
+  <div class="step"><b>INSTRUCTOR</b><br>InstructorID · InstructorName · InstructorOffice</div>
+  <div class="step"><b>ENROLMENT</b><br>StudentID · CourseID</div>
+ </div>
+ <p class="muted">The decomposition separates student, course, instructor and enrolment facts. The exact design depends on the functional dependencies and business rules.</p>
+</section>
+
+<section class="card">
+ <h2>Quick knowledge check</h2>
+ <div id="quiz">
+  <p><b>1. Dr. Rao's office is changed in one row but not the other two. Which anomaly occurs?</b></p>
+  <label><input type="radio" name="q1" value="a"> Insertion anomaly</label><br>
+  <label><input type="radio" name="q1" value="b"> Update anomaly</label><br>
+  <label><input type="radio" name="q1" value="c"> Deletion anomaly</label>
+  <hr>
+  <p><b>2. A course cannot be stored until a student enrols. Which anomaly occurs?</b></p>
+  <label><input type="radio" name="q2" value="a"> Insertion anomaly</label><br>
+  <label><input type="radio" name="q2" value="b"> Update anomaly</label><br>
+  <label><input type="radio" name="q2" value="c"> Deletion anomaly</label>
+  <hr>
+  <p><b>3. Removing the only enrolment also removes the only stored course details. Which anomaly occurs?</b></p>
+  <label><input type="radio" name="q3" value="a"> Insertion anomaly</label><br>
+  <label><input type="radio" name="q3" value="b"> Update anomaly</label><br>
+  <label><input type="radio" name="q3" value="c"> Deletion anomaly</label>
+ </div>
+ <div class="controls"><button class="primary" id="checkQuiz">Check answers</button><button id="resetQuiz">Try again</button></div>
+ <div id="quizResult" class="result" aria-live="polite">Select one answer for each question.</div>
+</section>
+</main>
+<footer>DBMS · Module 3: Normalization · Modification Anomalies</footer>
+<script>
+document.querySelectorAll('.tabs button').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tabs button').forEach(b=>b.classList.remove('active'));
+ document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+ btn.classList.add('active');document.getElementById(btn.dataset.tab).classList.add('active');
+}));
+const updateOriginal=['Block A-201','Block A-201','Block A-201'];
+function renderUpdate(vals){document.getElementById('updateRows').innerHTML=['Anu','Ravi','Meera'].map((n,i)=>`<tr class="${vals[i]==='Block C-310'?'good':'danger'}"><td>${n}</td><td>DBMS</td><td>Dr. Rao</td><td>${vals[i]}</td></tr>`).join('')}
+document.getElementById('updateOne').onclick=()=>{renderUpdate(['Block C-310',...updateOriginal.slice(1)]);document.getElementById('updateResult').innerHTML='<b class="red">Inconsistent data!</b> Anu’s row shows Block C-310, but Ravi’s and Meera’s rows still show Block A-201. The same instructor now appears to have different offices.'};
+document.getElementById('updateAll').onclick=()=>{renderUpdate(['Block C-310','Block C-310','Block C-310']);document.getElementById('updateResult').innerHTML='<b class="good">All copies updated.</b> The data is consistent, but three rows had to be changed for one instructor fact.'};
+document.getElementById('updateReset').onclick=()=>{renderUpdate(updateOriginal);document.getElementById('updateResult').textContent='Choose an action to see what happens when a repeated fact is changed.'};
+document.getElementById('insertTry').onclick=()=>{document.getElementById('insertResult').innerHTML='<b class="red">Insertion blocked by the design.</b><br>The relation has no student ID or enrolment row to attach to C30. Creating a dummy student would add an unrelated fact. A separate COURSE relation avoids this dependency.'};
+document.getElementById('insertReset').onclick=()=>document.getElementById('insertResult').textContent='The course exists, but no student is enrolled. Try the insertion.';
+document.getElementById('deleteTry').onclick=()=>{document.getElementById('deleteRows').innerHTML='<tr class="danger"><td colspan="6">No rows remain in ENROLMENT for C20.</td></tr>';document.getElementById('deleteResult').innerHTML='<b class="red">Course information is lost from this relation.</b><br>The deletion removed Ravi’s enrolment and the only stored details for C20 – Python – Dr. Mehta.'};
+document.getElementById('deleteReset').onclick=()=>{document.getElementById('deleteRows').innerHTML='<tr><td>S201</td><td>Ravi</td><td>C20</td><td>Python</td><td>Dr. Mehta</td><td>Block B-105</td></tr>';document.getElementById('deleteResult').textContent='The row currently stores both the enrolment fact and the only copy of the course details.'};
+document.getElementById('checkQuiz').onclick=()=>{let answers={q1:'b',q2:'a',q3:'c'},score=0,missing=0;Object.keys(answers).forEach(k=>{let v=document.querySelector(`input[name="${k}"]:checked`);if(!v)missing++;else if(v.value===answers[k])score++});document.getElementById('quizResult').textContent=`Score: ${score}/3.`+(missing?` ${missing} question(s) unanswered.`:' All questions answered.')};
+document.getElementById('resetQuiz').onclick=()=>{document.querySelectorAll('#quiz input').forEach(x=>x.checked=false);document.getElementById('quizResult').textContent='Select one answer for each question.'};
+</script>
+</body></html>
