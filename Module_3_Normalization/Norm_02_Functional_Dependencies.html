@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DBMS Module 3 | Functional Dependencies, Closure and Keys</title>
+<style>
+:root{--ink:#18324b;--teal:#087e83;--blue:#eaf3fb;--line:#d6e1ea;--muted:#536a7e;--paper:#f4f8fb;--red:#a83232;--redbg:#fff0ef;--green:#176b42;--greenbg:#eaf7ef;--gold:#8a5b08;--goldbg:#fff6df}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.58 "Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(120deg,#173b59,#087e83);color:#fff;padding:28px max(18px,calc((100% - 1160px)/2))}
+.eyebrow{font-size:12px;letter-spacing:1.8px;font-weight:700;opacity:.85}h1{font-size:clamp(25px,4vw,38px);margin:5px 0}header p{margin:0;color:#e4f4f4}
+main{max-width:1160px;margin:22px auto;padding:0 16px 50px}.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:15px 0;box-shadow:0 6px 20px #17324d0a}
+h2{margin:0 0 8px;color:#126a72;font-size:23px}h3{margin:15px 0 6px;color:#245a81}p{margin:8px 0}.muted{color:var(--muted)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.tabs button,button{border:0;border-radius:9px;padding:10px 14px;background:#e8f0f6;color:var(--ink);font-weight:700;cursor:pointer}
+button.active,button.primary{background:var(--teal);color:white}button:focus,input:focus,select:focus{outline:3px solid #f0c65b}
+.panel{display:none}.panel.active{display:block}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14px}th,td{border:1px solid var(--line);padding:10px;text-align:left}th{background:#eaf2f7;color:#214d6c}
+.callout{padding:13px 15px;border-radius:11px;margin:12px 0}.blue{background:var(--blue);border-left:5px solid #4b8fbd}.green{background:var(--greenbg);border-left:5px solid #2c9861}.red{background:var(--redbg);border-left:5px solid #d04438}.gold{background:var(--goldbg);border-left:5px solid #d49a2b}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile{background:#f5f9fc;border:1px solid var(--line);border-radius:12px;padding:14px}
+.formrow{display:flex;gap:9px;flex-wrap:wrap;align-items:end;margin:12px 0}label{font-weight:650;display:block}input,select{padding:10px;border:1px solid #b9c9d6;border-radius:8px;font:inherit;max-width:100%}
+input[type=text]{min-width:190px}.result{background:#f4f8fb;border:1px dashed #a9bfce;border-radius:10px;padding:13px;margin-top:12px;min-height:50px}
+.step{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:10px;padding:12px;margin:9px 0;background:#f8fbfd}
+.pill{display:inline-block;padding:3px 9px;border-radius:20px;background:#e8f1f7;font-size:12px;font-weight:700}
+.big{font-size:24px;font-weight:800;color:var(--teal)}.formula{font-family:Consolas,monospace;background:#f0f5f8;border-radius:7px;padding:3px 7px}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+small{color:var(--muted)}footer{text-align:center;color:var(--muted);padding:22px}
+@media(max-width:600px){.card{padding:15px}table{font-size:12px}th,td{padding:7px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="eyebrow">DATABASE MANAGEMENT SYSTEMS · MODULE 3 · NORMALIZATION</div>
+ <h1>Functional Dependencies, Attribute Closure & Keys</h1>
+ <p>Interactive concept lesson · Definitions, inference rules, worked example and calculators</p>
+</header>
+<main>
+<section class="card">
+ <h2>Learning path</h2>
+ <div class="grid">
+  <div class="tile"><span class="pill">01</span><h3>Functional dependency</h3><p>Understand what X → Y means and identify determinant and dependent attributes.</p></div>
+  <div class="tile"><span class="pill">02</span><h3>Armstrong's rules</h3><p>Derive new dependencies using reflexivity, augmentation and transitivity.</p></div>
+  <div class="tile"><span class="pill">03</span><h3>Attribute closure</h3><p>Find every attribute determined by a given attribute set.</p></div>
+  <div class="tile"><span class="pill">04</span><h3>Keys and attributes</h3><p>Distinguish superkeys, candidate keys, primary keys, prime and non-prime attributes.</p></div>
+ </div>
+</section>
+
+<div class="tabs" role="tablist">
+ <button class="active" data-tab="fd">1. Functional dependency</button>
+ <button data-tab="arm">2. Armstrong's rules</button>
+ <button data-tab="closure">3. Attribute closure</button>
+ <button data-tab="keys">4. Keys & attributes</button>
+ <button data-tab="quiz">5. Knowledge check</button>
+</div>
+
+<section id="fd" class="panel active card">
+ <span class="pill">CONCEPT 1</span><h2>What is a Functional Dependency?</h2>
+ <p>For attribute sets X and Y in relation R, <b>X → Y</b> means: whenever two tuples agree on every attribute in X, they must also agree on every attribute in Y.</p>
+ <div class="callout blue"><b>In simple terms:</b> If the value of X is known, the value of Y is uniquely determined by X.</div>
+ <h3>Example: STUDENT relation</h3>
+ <div style="overflow-x:auto"><table><thead><tr><th>StudentID</th><th>StudentName</th><th>Programme</th><th>AdvisorID</th></tr></thead><tbody>
+ <tr><td>101</td><td>Anu</td><td>CSE</td><td>A01</td></tr><tr><td>102</td><td>Ravi</td><td>ECE</td><td>A02</td></tr><tr><td>103</td><td>Meera</td><td>CSE</td><td>A01</td></tr>
+ </tbody></table></div>
+ <p><span class="formula">StudentID → StudentName, Programme, AdvisorID</span></p>
+ <div class="grid">
+  <div class="tile"><b>Determinant (left side)</b><div class="big">StudentID</div><small>The attribute that determines other values.</small></div>
+  <div class="tile"><b>Dependent attributes (right side)</b><div class="big" style="font-size:18px">Name, Programme, AdvisorID</div><small>The attributes whose values are determined.</small></div>
+ </div>
+ <h3>Try it: Which values must match?</h3>
+ <p>If two rows have StudentID = 101, what must be the same in both rows?</p>
+ <div class="actions"><button class="primary" id="fdReveal">Reveal explanation</button></div>
+ <div class="result" id="fdResult">Select “Reveal explanation”.</div>
+ <div class="callout gold"><b>Important:</b> An FD is a semantic rule based on the meaning and business rules of the data. A small sample table cannot prove that an FD always holds.</div>
+</section>
+
+<section id="arm" class="panel card">
+ <span class="pill">CONCEPT 2</span><h2>Armstrong's inference rules</h2>
+ <p>Armstrong's axioms are sound and complete rules for deriving functional dependencies from a given set of FDs.</p>
+ <div class="step"><b>1. Reflexivity</b><p>If Y ⊆ X, then X → Y.</p><p><span class="formula">AB → A</span> because A is part of AB.</p><button data-rule="ref">Show why</button><div class="result" id="refResult" hidden>Knowing both A and B means A is already known. A set always determines each of its subsets.</div></div>
+ <div class="step"><b>2. Augmentation</b><p>If X → Y, then XZ → YZ.</p><p><span class="formula">A → B</span> implies <span class="formula">AC → BC</span>.</p><button data-rule="aug">Show why</button><div class="result" id="augResult" hidden>If A fixes B, then knowing A together with C fixes B together with that same C. Add the same attributes to both sides.</div></div>
+ <div class="step"><b>3. Transitivity</b><p>If X → Y and Y → Z, then X → Z.</p><p><span class="formula">StudentID → AdvisorID</span> and <span class="formula">AdvisorID → Office</span> imply <span class="formula">StudentID → Office</span>.</p><button data-rule="trans">Show why</button><div class="result" id="transResult" hidden>StudentID determines AdvisorID; AdvisorID determines Office. Therefore StudentID indirectly determines Office.</div></div>
+ <h3>Derived rules</h3>
+ <table><thead><tr><th>Rule</th><th>Form</th><th>Meaning</th></tr></thead><tbody>
+ <tr><td>Union</td><td>If X→Y and X→Z, then X→YZ</td><td>Combine right sides.</td></tr>
+ <tr><td>Decomposition</td><td>If X→YZ, then X→Y and X→Z</td><td>Split the right side.</td></tr>
+ <tr><td>Pseudotransitivity</td><td>If X→Y and WY→Z, then WX→Z</td><td>Carry a shared determinant through a dependency.</td></tr>
+ </tbody></table>
+ <div class="callout blue"><b>Remember:</b> Reflexivity, augmentation and transitivity are the three basic axioms. Union, decomposition and pseudotransitivity can be derived from them.</div>
+</section>
+
+<section id="closure" class="panel card">
+ <span class="pill">CONCEPT 3</span><h2>Attribute closure (X⁺)</h2>
+ <p>The closure X⁺ is the set of all attributes that can be determined by X using the given functional dependencies.</p>
+ <div class="callout blue"><b>Why calculate closure?</b> It helps test whether X is a superkey and whether a proposed FD is implied by the given FDs.</div>
+ <h3>Worked example</h3>
+ <p>Relation: <b>R(A, B, C, D, E)</b></p>
+ <p>Functional dependencies: <span class="formula">A→B, B→C, AC→D, D→E</span></p>
+ <div class="actions"><button class="primary" id="runWalk">Run closure step by step</button><button id="nextWalk" disabled>Next step</button><button id="resetWalk">Reset</button></div>
+ <div class="result" id="walkResult" aria-live="polite">Start the walkthrough to calculate A⁺.</div>
+ <h3>Try your own closure</h3>
+ <p class="muted">Use comma-separated attributes and FDs. Enter each FD as X->Y; use AB->CD for multiple attributes.</p>
+ <div class="formrow">
+  <div><label for="attrs">Relation attributes</label><input id="attrs" type="text" value="A,B,C,D,E"></div>
+  <div><label for="fds">Functional dependencies</label><input id="fds" type="text" value="A->B, B->C, AC->D, D->E" style="min-width:280px"></div>
+  <div><label for="start">Find closure of</label><input id="start" type="text" value="A"></div>
+  <button class="primary" id="calcClosure">Calculate X⁺</button>
+ </div>
+ <div class="result" id="closureResult" aria-live="polite">The calculated closure will appear here.</div>
+ <div class="callout gold"><b>Algorithm:</b> Start with X⁺ = X. Repeatedly apply any FD whose left side is already contained in the closure. Add its right-side attributes. Stop when no new attribute can be added.</div>
+</section>
+
+<section id="keys" class="panel card">
+ <span class="pill">CONCEPT 4</span><h2>Keys and attribute categories</h2>
+ <p>Use this example relation: <b>STUDENT(StudentID, Email, StudentName, Programme)</b>.</p>
+ <p>Assume the rules are <span class="formula">StudentID → Email, StudentName, Programme</span> and <span class="formula">Email → StudentID, StudentName, Programme</span>.</p>
+ <div class="step"><b>Superkey</b><p>An attribute set that determines every attribute of the relation. Examples: {StudentID}, {Email}, {StudentID, StudentName}.</p></div>
+ <div class="step"><b>Candidate key</b><p>A minimal superkey: no proper subset of it is a superkey. Here: {StudentID} and {Email}.</p></div>
+ <div class="step"><b>Primary key</b><p>The candidate key selected as the main identifier. Suppose StudentID is selected.</p></div>
+ <div class="step"><b>Prime attribute</b><p>An attribute that belongs to at least one candidate key. Here: StudentID and Email.</p></div>
+ <div class="step"><b>Non-prime attribute</b><p>An attribute that belongs to no candidate key. Here: StudentName and Programme.</p></div>
+ <h3>Check your understanding</h3>
+ <div class="formrow"><label for="keyChoice">Is {StudentID, StudentName} a candidate key?</label><select id="keyChoice"><option value="">Choose…</option><option value="yes">Yes</option><option value="no">No</option></select><button class="primary" id="checkKey">Check</button></div>
+ <div class="result" id="keyResult">Choose an answer.</div>
+ <div class="callout blue"><b>Key distinction:</b> Every candidate key is a superkey, but a superkey containing unnecessary attributes is not a candidate key.</div>
+</section>
+
+<section id="quiz" class="panel card">
+ <span class="pill">REVISION</span><h2>Knowledge check</h2>
+ <div id="questions">
+  <p><b>1. In X → Y, what is X called?</b></p><label><input type="radio" name="q1" value="a"> Dependent</label><br><label><input type="radio" name="q1" value="b"> Determinant</label><br><label><input type="radio" name="q1" value="c"> Prime attribute</label><hr>
+  <p><b>2. Which Armstrong axiom chains X → Y and Y → Z?</b></p><label><input type="radio" name="q2" value="a"> Reflexivity</label><br><label><input type="radio" name="q2" value="b"> Augmentation</label><br><label><input type="radio" name="q2" value="c"> Transitivity</label><hr>
+  <p><b>3. If X⁺ contains every attribute of R, X is a:</b></p><label><input type="radio" name="q3" value="a"> Superkey</label><br><label><input type="radio" name="q3" value="b"> Non-prime attribute</label><br><label><input type="radio" name="q3" value="c"> Foreign key only</label><hr>
+  <p><b>4. A minimal superkey is called a:</b></p><label><input type="radio" name="q4" value="a"> Primary key in every case</label><br><label><input type="radio" name="q4" value="b"> Candidate key</label><br><label><input type="radio" name="q4" value="c"> Dependent attribute</label>
+ </div>
+ <div class="actions"><button class="primary" id="scoreQuiz">Check answers</button><button id="resetQuiz">Try again</button></div><div class="result" id="quizResult">Select one answer for each question.</div>
+</section>
+</main>
+<footer>DBMS · Module 3: Normalization · Functional Dependencies, Closure and Keys</footer>
+<script>
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>{document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(b.dataset.tab).classList.add('active')}));
+document.getElementById('fdReveal').onclick=()=>document.getElementById('fdResult').innerHTML='<b>StudentID = 101</b> must always be associated with the same StudentName, Programme and AdvisorID. If two rows have StudentID 101 but different names, the stated FD is violated.';
+document.querySelectorAll('[data-rule]').forEach(b=>b.onclick=()=>{let e=document.getElementById(b.dataset.rule+'Result');e.hidden=!e.hidden});
+const walkSteps=[
+'Start with the attributes given: <b>A⁺ = {A}</b>. No FD has been applied yet.',
+'Apply <b>A → B</b>. Since A is in the closure, add B. Now <b>A⁺ = {A, B}</b>.',
+'Apply <b>B → C</b>. Since B is now in the closure, add C. Now <b>A⁺ = {A, B, C}</b>.',
+'Apply <b>AC → D</b>. Both A and C are already in the closure, so add D. Now <b>A⁺ = {A, B, C, D}</b>.',
+'Apply <b>D → E</b>. D is in the closure, so add E. Now <b>A⁺ = {A, B, C, D, E}</b>.',
+'No more attributes can be added. A⁺ contains every attribute in R. Therefore A is a superkey. Because A is a single attribute, it is minimal, so A is a candidate key.'
+];let wi=-1;
+function showWalk(){document.getElementById('walkResult').innerHTML='<b>Step '+(wi+1)+' of '+walkSteps.length+'</b><br>'+walkSteps[wi];document.getElementById('nextWalk').disabled=wi>=walkSteps.length-1}
+document.getElementById('runWalk').onclick=()=>{wi=0;showWalk();document.getElementById('nextWalk').disabled=false};
+document.getElementById('nextWalk').onclick=()=>{if(wi<walkSteps.length-1){wi++;showWalk()}};
+document.getElementById('resetWalk').onclick=()=>{wi=-1;document.getElementById('walkResult').textContent='Start the walkthrough to calculate A⁺.';document.getElementById('nextWalk').disabled=true};
+function parseSet(s){return [...new Set(s.toUpperCase().split(',').map(x=>x.trim()).filter(Boolean).join('').replace(/\s/g,''))]}
+function parseFDs(s){return s.split(',').map(part=>{let z=part.split('->');if(z.length!==2||!z[0].trim()||!z[1].trim())throw Error('Use FD format such as A->B, AB->CD.');return {left:parseSet(z[0]),right:parseSet(z[1])}})}
+document.getElementById('calcClosure').onclick=()=>{let out=document.getElementById('closureResult');try{let attrs=parseSet(document.getElementById('attrs').value),start=parseSet(document.getElementById('start').value),fds=parseFDs(document.getElementById('fds').value);if(!attrs.length||!start.length)throw Error('Enter relation attributes and a non-empty starting set.');if([...start].some(a=>!attrs.includes(a)))throw Error('The starting set contains an attribute not listed in the relation.');if(fds.some(fd=>[...fd.left,...fd.right].some(a=>!attrs.includes(a))))throw Error('An FD contains an attribute not listed in the relation.');let c=[...start],steps=['Start: {'+c.join(', ')+'}'];let changed=true;while(changed){changed=false;for(let fd of fds){if(fd.left.every(a=>c.includes(a))){let add=fd.right.filter(a=>!c.includes(a));if(add.length){c.push(...add);steps.push('Apply '+fd.left.join('')+' → '+fd.right.join('')+'; add '+add.join(', ')+'. Closure: {'+c.join(', ')+'}');changed=true}}}}let isSuper=attrs.every(a=>c.includes(a));out.innerHTML='<b>Closure:</b> <span class="big">'+document.getElementById('start').value.toUpperCase().replace(/\s/g,'')+'⁺ = {'+c.join(', ')+'}</span><br><b>Steps:</b><ol>'+steps.map(s=>'<li>'+s+'</li>').join('')+'</ol><b>Superkey test:</b> '+(isSuper?'Yes — the closure contains every relation attribute.':'No — the closure does not contain every relation attribute.')+(isSuper&&start.length===1?' <b>Because the starting set has one attribute, it is also minimal and is a candidate key.</b>':'') }catch(e){out.textContent='Input error: '+e.message}};
+document.getElementById('checkKey').onclick=()=>{let v=document.getElementById('keyChoice').value;document.getElementById('keyResult').innerHTML=v==='no'?'<b class="green">Correct.</b> {StudentID, StudentName} is a superkey, but not a candidate key because StudentName is unnecessary; {StudentID} alone identifies every row.':v==='yes'?'<b class="red">Not quite.</b> It is a superkey, but not minimal. StudentID alone already determines every attribute.':'Choose Yes or No first.'};
+document.getElementById('scoreQuiz').onclick=()=>{let a={q1:'b',q2:'c',q3:'a',q4:'b'},n=0,missing=0;Object.keys(a).forEach(k=>{let x=document.querySelector('input[name="'+k+'"]:checked');if(!x)missing++;else if(x.value===a[k])n++});document.getElementById('quizResult').textContent='Score: '+n+'/4.'+(missing?' '+missing+' question(s) unanswered.':' All questions answered.')};
+document.getElementById('resetQuiz').onclick=()=>{document.querySelectorAll('#questions input').forEach(x=>x.checked=false);document.getElementById('quizResult').textContent='Select one answer for each question.'};
+</script>
+</body>
+</html>
