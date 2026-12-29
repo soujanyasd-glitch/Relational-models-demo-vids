@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Practical Normalization Workflow and Revision</title>
+<style>
+:root{--g:#176b55;--ink:#23313d;--line:#dce4e8;--bg:#f3f6f7}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,Arial,sans-serif}header{background:linear-gradient(120deg,#153f36,#28775e);color:white;padding:34px 20px}header div,main{max-width:1000px;margin:auto}h1{font-size:clamp(1.8rem,4vw,2.5rem);line-height:1.2;margin:0 0 8px}header p{margin:0;color:#e4f2ec}main{padding:24px 18px 50px}.panel{background:white;border:1px solid var(--line);border-radius:15px;padding:23px;margin-bottom:20px}h2{color:#174d40;margin:0 0 14px}h3{margin:20px 0 8px}.muted{color:#61717d}.steps{display:grid;grid-template-columns:1fr 1fr;gap:11px;list-style:none;padding:0;counter-reset:s}.steps li{counter-increment:s;position:relative;border:1px solid var(--line);border-radius:10px;padding:12px 12px 12px 47px}.steps li:before{content:counter(s);position:absolute;left:12px;top:12px;background:var(--g);color:white;width:25px;height:25px;border-radius:50%;display:grid;place-items:center;font-weight:bold}code{background:#eef2f3;padding:2px 5px;border-radius:4px;font-family:Consolas,monospace}table{width:100%;border-collapse:collapse;margin:12px 0}th,td{border:1px solid var(--line);padding:10px;text-align:left;vertical-align:top}th{background:#edf5f1;color:#194c3e}.scroll{overflow-x:auto}.scroll table{min-width:520px}.note{background:#eff7f3;border-left:4px solid var(--g);padding:12px 14px;border-radius:7px;margin:14px 0}.controls{display:flex;gap:9px;flex-wrap:wrap;margin:12px 0}button{background:var(--g);color:white;border:0;border-radius:8px;padding:10px 14px;font-weight:650;cursor:pointer}button.alt{background:#e7edef;color:#243541}.result{background:#f0f4f5;border-radius:8px;padding:12px;margin-top:10px;min-height:45px}.good{background:#eaf6ef;color:#155c3e}.bad{background:#fff0ee;color:#8b3028}details{border:1px solid var(--line);border-radius:9px;padding:12px;margin:10px 0}summary{font-weight:bold;cursor:pointer}.tag{display:inline-block;background:#e5f2ec;color:#15523f;border-radius:20px;padding:3px 9px;font-size:.82rem;font-weight:bold}.footer{text-align:center;color:#64727c;font-size:.9rem}@media(max-width:650px){.steps{grid-template-columns:1fr}.panel{padding:17px}}
+</style></head>
+<body>
+<header><div><h1>Practical Normalization Workflow</h1><p>A step-by-step checklist followed by three worked revision examples.</p></div></header>
+<main>
+<section class="panel"><h2>9. Practical normalization workflow</h2><p class="muted">Follow these steps in order when analyzing a relation and deciding whether decomposition is required.</p>
+<ol class="steps">
+<li><strong>Describe one tuple</strong><br>State exactly what a single row represents in the original relation.</li>
+<li><strong>Write the business rules</strong><br>Express the rules as FDs and, where relevant, MVDs.</li>
+<li><strong>Find closures and candidate keys</strong><br>Compute attribute closures and identify every candidate key.</li>
+<li><strong>Classify attributes</strong><br>Mark prime and non-prime attributes.</li>
+<li><strong>Check 1NF through BCNF</strong><br>Check 1NF, 2NF, 3NF and BCNF in sequence.</li>
+<li><strong>Check independent multivalued facts</strong><br>Look for non-trivial MVDs that violate 4NF.</li>
+<li><strong>Check join dependencies</strong><br>Decide whether a non-trivial JD requires a 5NF decomposition.</li>
+<li><strong>Verify each decomposition</strong><br>Check lossless join and dependency preservation after every decomposition.</li>
+</ol><div class="note"><strong>Key habit:</strong> derive dependencies from business rules, not merely from sample rows. Sample data can illustrate a dependency, but cannot establish that the rule always holds.</div></section>
+
+<section class="panel"><h2>10. Worked revision examples</h2><h3>Example A — Partial dependency</h3>
+<p><strong>Relation:</strong> <code>R(StudentID, CourseID, StudentName, CourseName, Grade)</code><br><strong>Candidate key:</strong> <code>(StudentID, CourseID)</code></p>
+<p><strong>Dependencies:</strong></p><ul><li><code>StudentID → StudentName</code></li><li><code>CourseID → CourseName</code></li><li><code>(StudentID, CourseID) → Grade</code></li></ul>
+<p>The key is composite. StudentName depends only on StudentID, and CourseName depends only on CourseID. Each depends on only part of the composite key.</p>
+<div class="scroll"><table><tr><th>StudentID</th><th>CourseID</th><th>StudentName</th><th>CourseName</th><th>Grade</th></tr><tr><td>S01</td><td>C10</td><td>Anu</td><td>DBMS</td><td>A</td></tr><tr><td>S01</td><td>C20</td><td>Anu</td><td>Networks</td><td>B</td></tr><tr><td>S02</td><td>C10</td><td>Ravi</td><td>DBMS</td><td>A</td></tr></table></div>
+<div class="note"><span class="tag">Conclusion</span> The relation may be in 1NF, but violates 2NF because non-prime attributes depend on only part of the candidate key.</div>
+<h3>Decomposition</h3><div class="scroll"><table><tr><th>STUDENT</th><th>COURSE</th><th>ENROLLMENT</th></tr><tr><td><code>StudentID</code> (PK)<br>StudentName</td><td><code>CourseID</code> (PK)<br>CourseName</td><td><code>StudentID</code> (PK, FK)<br><code>CourseID</code> (PK, FK)<br>Grade</td></tr></table></div>
+<p>Student details are stored with the student, course details with the course, and the grade with the student-course enrollment.</p>
+<details><summary>Check your understanding: Why is StudentID → StudentName partial?</summary>StudentID is only one part of the composite candidate key (StudentID, CourseID), yet it determines the non-prime attribute StudentName by itself.</details>
+</section>
+
+<section class="panel"><h3>Example B — Transitive dependency</h3>
+<p><strong>Relation:</strong> <code>R(EmpID, EmpName, DeptID, DeptName)</code></p>
+<p><strong>Dependencies:</strong> <code>EmpID → EmpName, DeptID</code> and <code>DeptID → DeptName</code>.</p>
+<p>EmpID determines DeptID, and DeptID determines DeptName. Therefore, DeptName is transitively dependent on EmpID through DeptID.</p>
+<div class="scroll"><table><tr><th>EmpID</th><th>EmpName</th><th>DeptID</th><th>DeptName</th></tr><tr><td>E01</td><td>Meera</td><td>D10</td><td>Computer Science</td></tr><tr><td>E02</td><td>Arun</td><td>D10</td><td>Computer Science</td></tr><tr><td>E03</td><td>Nisha</td><td>D20</td><td>Electronics</td></tr></table></div>
+<div class="note"><span class="tag">Decomposition</span> <strong>EMPLOYEE</strong>(EmpID, EmpName, DeptID) and <strong>DEPARTMENT</strong>(DeptID, DeptName).</div>
+<div class="scroll"><table><tr><th>EMPLOYEE</th><th>DEPARTMENT</th></tr><tr><td><code>EmpID</code> (PK)<br>EmpName<br><code>DeptID</code> (FK)</td><td><code>DeptID</code> (PK)<br>DeptName</td></tr></table></div>
+<p>The common attribute is DeptID. It is the key of DEPARTMENT, so joining the two relations on DeptID restores the employee-department information without introducing extra combinations.</p>
+<details><summary>Check your understanding: What is the transitive path?</summary><code>EmpID → DeptID → DeptName</code>. DeptName depends on EmpID through the intermediate attribute DeptID.</details>
+</section>
+
+<section class="panel"><h3>Example C — FD versus MVD</h3>
+<table><tr><th>Functional dependency (FD)</th><th>Multivalued dependency (MVD)</th></tr>
+<tr><td><strong><code>X → Y</code></strong><br>One Y value is determined for each X value.</td><td><strong><code>X ↠ Y</code></strong><br>A set of Y values is associated with X independently of the remaining attributes.</td></tr>
+<tr><td>An FD implies its corresponding MVD.</td><td>An MVD does not generally imply an FD.</td></tr>
+<tr><td>Relevant to 2NF, 3NF and BCNF.</td><td>Central to 4NF.</td></tr></table>
+<h3>Illustration: independent hobbies and languages</h3>
+<p>Suppose a student can have multiple hobbies and multiple languages, and the two facts are independent.</p>
+<div class="scroll"><table><tr><th>Student</th><th>Hobby</th><th>Language</th></tr><tr><td>Anu</td><td>Chess</td><td>English</td></tr><tr><td>Anu</td><td>Chess</td><td>Kannada</td></tr><tr><td>Anu</td><td>Music</td><td>English</td></tr><tr><td>Anu</td><td>Music</td><td>Kannada</td></tr></table></div>
+<p>The MVDs are <code>Student ↠ Hobby</code> and <code>Student ↠ Language</code>. Anu's hobby set is {Chess, Music}; her language set is {English, Kannada}. Since the facts are independent, every hobby is paired with every language.</p>
+<div class="note"><strong>Why this is not an FD:</strong> Student does not determine one single Hobby or one single Language. It determines a set of each, independently.</div>
+<div class="controls"><button id="fd">Show FD view</button><button class="alt" id="mvd">Show MVD view</button></div><div class="result" id="compare" aria-live="polite">Choose a view to compare what each dependency says.</div>
+</section>
+
+<section class="panel"><h2>Quick revision check</h2>
+<p><strong>1.</strong> Candidate key is (StudentID, CourseID), and StudentID → StudentName. Which normal form is violated, assuming StudentName is non-prime?</p>
+<div class="controls"><button class="alt" data-q="1" data-a="no">1NF</button><button class="alt" data-q="1" data-a="yes">2NF</button><button class="alt" data-q="1" data-a="no">4NF</button></div><div class="result" id="r1">Select an answer.</div>
+<hr style="border:0;border-top:1px solid #dce4e8;margin:20px 0">
+<p><strong>2.</strong> If EmpID → DeptID and DeptID → DeptName, what kind of dependency does DeptName have on EmpID?</p>
+<div class="controls"><button class="alt" data-q="2" data-a="no">Partial</button><button class="alt" data-q="2" data-a="yes">Transitive</button><button class="alt" data-q="2" data-a="no">Multivalued</button></div><div class="result" id="r2">Select an answer.</div>
+<hr style="border:0;border-top:1px solid #dce4e8;margin:20px 0">
+<p><strong>3.</strong> Which dependency is central to 4NF?</p>
+<div class="controls"><button class="alt" data-q="3" data-a="no">Functional dependency</button><button class="alt" data-q="3" data-a="yes">Multivalued dependency</button><button class="alt" data-q="3" data-a="no">Transitive dependency</button></div><div class="result" id="r3">Select an answer.</div>
+</section><p class="footer">Normalization revision • Practical workflow and worked examples</p>
+</main>
+<script>
+document.getElementById('fd').onclick=()=>{let e=document.getElementById('compare');e.innerHTML='<strong>FD: X → Y</strong><br>For a given X value, there is only one associated Y value. Student does not functionally determine Hobby here because Anu has more than one hobby.'};
+document.getElementById('mvd').onclick=()=>{let e=document.getElementById('compare');e.innerHTML='<strong>MVD: X ↠ Y</strong><br>For a given X value, a set of Y values may exist independently of the remaining attributes. Anu has hobbies {Chess, Music} and languages {English, Kannada}; all combinations appear.'};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{let n=b.dataset.q,ok=b.dataset.a==='yes',e=document.getElementById('r'+n);e.className='result '+(ok?'good':'bad');let msg={1:'StudentID is only part of the composite key, so this partial dependency violates 2NF.',2:'DeptName depends on EmpID through DeptID: EmpID → DeptID → DeptName.',3:'4NF addresses non-trivial multivalued dependencies.'};e.textContent=ok?'Correct. '+msg[n]:'Not quite. '+msg[n]});
+</script></body></html>
